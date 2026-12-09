@@ -1,13 +1,14 @@
 # Changelog
 
-## Unreleased — documentation
+## 1.0.1 — documentation and learning workflow
 
 - Explain the transcript-based learning need and the separate analysis step.
 - Describe folder-backed continuity, portability limits and conditional token savings.
 - Expand archive/delete/keep/cancel, interruption and correction guidance.
 - Add a learning workflow and systems engineering sequence for reuse.
 
-These documentation changes do not replace the published v1.0.0 ZIP or checksum.
+The v1.0.1 source ZIP includes these guides and updated repository metadata.
+Runtime behavior is unchanged. The published v1.0.0 assets remain available unchanged.
 
 ## 1.0.0 — public source edition
 
