@@ -30,6 +30,16 @@ selection, caption retrieval, assembly and checks. An AI operator is optional.
 The code-only predecessor in `references/implementations/` supports a regression
 test for old receipt compatibility. It contains no collected captions or pull state.
 
+## Continue across chats or agents
+
+The conversation can describe the task, while the folder retains its instructions,
+scope, decisions, sources, state and outputs. An agent with suitable file access can
+read those artifacts to continue. It still needs the required runtime and permissions.
+
+Routing can reduce repeated context loading when the agent reads only the active
+stage and its inputs. There is no fixed token-savings guarantee. See
+[the learning and reuse workflow](LEARNING-WORKFLOW.md) for that distinction.
+
 ## Why Python and why no app?
 
 An agent with filesystem access can read a folder directly. Python is not needed to

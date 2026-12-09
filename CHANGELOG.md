@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — documentation
+
+- Explain the transcript-based learning need and the separate analysis step.
+- Describe folder-backed continuity, portability limits and conditional token savings.
+- Expand archive/delete/keep/cancel, interruption and correction guidance.
+- Add a learning workflow and systems engineering sequence for reuse.
+
+These documentation changes do not replace the published v1.0.0 ZIP or checksum.
+
 ## 1.0.0 — public source edition
 
 - Folder-first transcript workflow with six verifiable stages.

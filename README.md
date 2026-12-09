@@ -2,13 +2,24 @@
 
 **Choose your videos. Keep the words, sources and proof in one folder.**
 
-You have several videos to read, compare or cite. Copying each transcript by hand
-takes time. This tool collects existing captions and produces a combined text file,
-one file per video, and a checked collection report.
+When I use a video series to learn something, I usually have a question in mind.
+I want to understand an idea well enough to use it in a build, a workflow or daily
+life. Watching every video, pausing and taking notes takes time.
+
+I built this tool so I could collect a series once and return to it with better
+questions. It collects existing captions into combined and individual files, with
+source links and a checked collection report. I can then use AI to compare examples,
+find recurring principles and surface details I might miss while watching.
+
+Collection and analysis are separate. The tasker preserves the source material;
+it does not generate the analysis. I keep the captions and links so I can check an
+interpretation or watch a demonstration when the visuals matter.
 
 [Start here](START_HERE.md) · [Try the offline demo](docs/DEMO.md) ·
 [Commands](docs/RUNNING.md) · [Verification](docs/VERIFICATION.md) ·
 [Privacy and limits](docs/PRIVACY.md) · [CI results](https://github.com/jpet121/YouTube-Transcript-Tasker/actions/workflows/ci.yml)
+
+[Why folders, and how I learn from the files](docs/LEARNING-WORKFLOW.md)
 
 ## Get a first result
 
@@ -39,6 +50,36 @@ provide a menu. The menu shows the chosen titles and count before it requests ca
 If a title, count or scope is unclear, resolve it before collection. Two links do
 not silently become every upload between them. Exact URL selection checks channel
 membership and refuses missing or duplicate inputs.
+
+### Keep control of previous collections
+
+- **Archive:** Create and verify a ZIP for each selected pull before clearing its active data.
+- **Delete:** Permanently clear a selected pull, or explicitly clear all active pulls.
+- **Keep:** Retain existing pulls alongside the new collection.
+- **Cancel:** Stop the new pull and leave the existing data alone.
+
+Archive/delete requires confirmation tied to the previewed scope. Existing archives,
+program files and workspace decision history remain protected. Copies saved outside
+the managed folders are separate. A stopped collection or partial cleanup stays
+incomplete until the required work and checks finish. See [the human controls](docs/HUMAN-FIRST.md).
+
+## Why use folders and files with a chat?
+
+I can describe the work in chat. The folder retains the selected videos, requirements,
+decisions, original captions, progress and checked results. A later chat or another
+compatible agent can inspect those files instead of reconstructing the work from memory.
+
+The files are portable. Tool access is environment-specific: another agent still needs
+filesystem access, Python and any browser tools required for the fallback. Copying the
+folder does not grant permissions or guarantee identical behavior from every model.
+
+### Potential token savings
+
+Clear file routing can let AI read only what the current step needs. Saved decisions
+and checkpoints can reduce repeated explanations, retries and reconstruction across
+chats. Scripts perform repetitive operations while AI handles interpretation and judgment.
+Savings depend on what the agent actually loads; placing everything in a folder does
+not itself reduce token use. This project claims no fixed savings percentage.
 
 ## What this demonstrates
 
@@ -88,4 +129,5 @@ Human guides use plain language informed by ASD-STE100. The
 This project does not claim ASD-STE100 certification.
 
 Keywords: YouTube transcripts, existing captions, Python CLI, folder-first workflow,
-human review, batch collection, provenance, resumable automation, Windows, Debian.
+human review, learning from transcripts, reusable context, batch collection, provenance,
+resumable automation, Windows, Debian.

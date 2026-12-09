@@ -8,7 +8,7 @@ is the source for the standard. The review is informed by
 ## Scope
 
 This is a local 20-check review of the human prose in README, Start here, Demo,
-Examples, Running, Privacy, Troubleshooting, Human-first and Release guidance.
+Examples, Running, Privacy, Troubleshooting, Human-first, Learning workflow and Release guidance.
 Exact code, flags, paths, URLs, identifiers, license text, keywords and synthetic
 caption wording are outside the prose screen. Those strings must stay technically exact.
 
