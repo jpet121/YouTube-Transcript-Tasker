@@ -1,0 +1,11 @@
+{
+  "video_id": "video000001",
+  "language": "English",
+  "language_code": "en",
+  "is_generated": false,
+  "source": "Synthetic offline demo; not a YouTube transcript",
+  "segments": [
+    {"text": "This fictional example shows a selection review. Check the two video titles before you collect any captions.", "start": 0, "duration": 5},
+    {"text": "Keep the scope clear.", "start": 9, "duration": 1}
+  ]
+}

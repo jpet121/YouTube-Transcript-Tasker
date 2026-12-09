@@ -1,0 +1,38 @@
+name: Bug report
+description: Report a reproducible problem with synthetic or redacted input.
+title: '[Bug] '
+body:
+  - type: markdown
+    attributes:
+      value: Do not attach transcripts, private workspaces, credentials or personal run history. Use the offline demo or a small fictional example.
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and Python version
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps and command
+      description: Use placeholders for private URLs or names.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Redacted error and relevant verification result
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Report review
+      options:
+        - label: I removed private content and used a minimal reproduction.
+          required: true

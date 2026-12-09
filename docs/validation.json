@@ -1,0 +1,24 @@
+{
+  "python_tests": {
+    "passed": 57,
+    "platform": "Windows",
+    "python": "3.12",
+    "data": "Synthetic temporary fixtures"
+  },
+  "javascript_fixture_cases": 5,
+  "offline_demo": {
+    "verified": 2,
+    "network_requests": 0
+  },
+  "native_debian_ui_tested": false,
+  "remote_ci_observed": false,
+  "reproduction_commands": [
+    "python -B -m unittest discover -s tests -v",
+    "node tests/test_browser_capture.cjs",
+    "python scripts/demo.py",
+    "python scripts/check_public.py --strict-tree",
+    "python scripts/package_release.py"
+  ],
+  "copyrighted_caption_data_bundled": false,
+  "synthetic_examples_only": true
+}

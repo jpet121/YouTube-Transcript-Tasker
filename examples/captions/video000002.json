@@ -1,0 +1,11 @@
+{
+  "video_id": "video000002",
+  "language": "English",
+  "language_code": "en",
+  "is_generated": false,
+  "source": "Synthetic offline demo; not a YouTube transcript",
+  "segments": [
+    {"text": "This fictional example shows a decision log. Record what changed and why, so the next person can understand your choice.", "start": 0, "duration": 6},
+    {"text": "The original words stay available.", "start": 11, "duration": 1}
+  ]
+}

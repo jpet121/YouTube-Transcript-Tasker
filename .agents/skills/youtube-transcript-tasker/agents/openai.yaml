@@ -1,0 +1,4 @@
+interface:
+  display_name: "YouTube Transcript Tasker"
+  short_description: "Collect, resume, and verify selected video transcripts"
+  default_prompt: "Use $youtube-transcript-tasker to start a fresh collection for my channel and video selection."

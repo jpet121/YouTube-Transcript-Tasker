@@ -1,0 +1,8 @@
+yt-dlp==2026.12.6
+youtube-transcript-api==1.2.6
+requests==2.34.2
+urllib3==2.8.0
+idna==3.21
+certifi==2026.11.20
+charset_normalizer==3.5.3
+defusedxml==0.7.1

@@ -1,0 +1,10 @@
+{
+  "channel": "https://www.youtube.com/@ExampleChannel",
+  "captured_utc": "2026-01-01T00:00:00+00:00",
+  "source": "Synthetic offline demo. These are fictional videos, not a YouTube channel capture.",
+  "videos": [
+    {"id": "video000001", "title": "Example: Review a selection", "duration": 10},
+    {"id": "video000002", "title": "Example: Keep a decision", "duration": 12}
+  ],
+  "streams": []
+}

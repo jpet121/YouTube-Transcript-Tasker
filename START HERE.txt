@@ -1,0 +1,12 @@
+YOUTUBE TRANSCRIPT TASKER
+
+Open START_HERE.md for the human guide, or README.md for an overview.
+
+Safe first run: python scripts/demo.py
+This uses fictional captions and makes no network requests.
+
+Windows: run "Run Tasker.cmd" setup in Command Prompt, then double-click the launcher.
+Debian/XFCE: sh "./Run Tasker.sh" setup, then sh "./Run Tasker.sh"
+
+Choose exact video URLs for a short list. Review the titles and count before collection.
+Keep, archive, delete or cancel old pulls explicitly. No personal data ships in this folder.

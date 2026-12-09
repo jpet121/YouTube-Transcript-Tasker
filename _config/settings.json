@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "languages": [
+    "en",
+    "en-US",
+    "en-GB"
+  ],
+  "request_delay_seconds": 10,
+  "rate_limit_cooldown_seconds": 900,
+  "line_width": 110
+}

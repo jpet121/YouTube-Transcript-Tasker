@@ -1,0 +1,28 @@
+# Private working data: never stage these directories.
+/.runtime/
+/runs/
+/cache/
+/archives/
+/data/
+/delivery/
+/stages/*/output/
+/build/checkpoints/
+/build/validation/
+/demo-output/
+/dist/
+/RELEASE-MANIFEST.json
+/.pull-data.lock
+# Personal decisions are created locally. Documentation has a separate empty template.
+/DECISIONS.md
+__pycache__/
+*.py[cod]
+*.tmp
+*.lock
+.env
+.env.*
+!.env.example
+/.venv/
+/.vscode/
+/.idea/
+.DS_Store
+Thumbs.db

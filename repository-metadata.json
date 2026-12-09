@@ -1,0 +1,11 @@
+{
+  "suggested_owner": "jpet121",
+  "suggested_name": "YouTube-Transcript-Tasker",
+  "description": "Collect selected YouTube captions into verified, resumable files. A folder-first Python tool with human review, source preservation and safe data controls.",
+  "topics": ["youtube", "youtube-transcripts", "captions", "python", "cli", "folder-first", "workflow-automation", "human-in-the-loop", "provenance", "data-integrity", "research-tools", "batch-processing", "windows", "debian", "codex", "local-first"],
+  "search_keywords": ["exact video selection", "existing caption collection", "combined transcripts", "resumable workflow", "verified archives", "decision logs", "synthetic offline demo"],
+  "editorial_reference": "ASD-STE100-inspired plain language with a disclosed local review; no certification claim",
+  "license": "MIT",
+  "settings_applied": false,
+  "note": "Copy these values into GitHub About/Topics after creating the reviewed repository. This file does not change GitHub settings."
+}
