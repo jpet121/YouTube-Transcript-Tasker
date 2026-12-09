@@ -33,7 +33,7 @@ Expected result: `PASS: 2 of 2 fictional transcripts verified.` The command prin
 the file to open. This demo needs no account, API key, package install or network
 access. Its caption text is synthetic. It does not use anyone's collected videos.
 
-For real videos, follow [Start here](START_HERE.md). Windows and Debian/XFCE launchers
+For real videos, follow [Start here](START_HERE.md). Windows and Debian launchers
 provide a menu. The menu shows the chosen titles and count before it requests captions.
 
 ## What you control
