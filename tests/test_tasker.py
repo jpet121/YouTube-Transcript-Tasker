@@ -29,7 +29,7 @@ class FreshTaskerTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix='youtube-tasker-test-')
         self.addCleanup(self.temporary.cleanup)
-        self.root = Path(self.temporary.name)
+        self.root = Path(self.temporary.name).resolve()
         for directory in ('_config', 'runs', 'cache/captions', 'delivery', 'references'):
             (self.root / directory).mkdir(parents=True)
         shutil.copyfile(FACTORY / '_config' / 'settings.json', self.root / '_config' / 'settings.json')
@@ -77,6 +77,15 @@ class FreshTaskerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             tasker.new_run(self.root, self.catalog['channel'])
         self.assertFalse(list((self.root / 'runs').iterdir()))
+
+    def test_equivalent_root_spelling_uses_one_canonical_workspace(self):
+        self.cache('video000001','video000002','replay00001')
+        run_id=self.create()
+        alias=self.root/'..'/self.root.name
+        with redirect_stdout(self.output):
+            fixtures_state=tasker.pipeline(alias,run_id,offline=True)
+        self.assertEqual(fixtures_state['status'],'complete')
+        self.assertTrue(tasker.verification(alias,run_id)['ok'])
 
     def test_atomic_write_retries_transient_locks_and_preserves_original_on_failure(self):
         target = self.root / 'manifest.json'

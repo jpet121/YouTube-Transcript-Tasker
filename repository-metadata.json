@@ -6,6 +6,7 @@
   "search_keywords": ["exact video selection", "existing caption collection", "combined transcripts", "resumable workflow", "verified archives", "decision logs", "synthetic offline demo"],
   "editorial_reference": "ASD-STE100-inspired plain language with a disclosed local review; no certification claim",
   "license": "MIT",
-  "settings_applied": false,
-  "note": "Copy these values into GitHub About/Topics after creating the reviewed repository. This file does not change GitHub settings."
+  "settings_applied": true,
+  "repository_url": "https://github.com/jpet121/YouTube-Transcript-Tasker",
+  "note": "Description and topics were applied to the named repository during publication. This file does not apply settings automatically to a fork. Search keywords also appear in the README."
 }

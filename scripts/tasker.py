@@ -113,6 +113,7 @@ def stage_directory(root, run_id, stage):
 
 
 def artifact(root, run_id, stage, filename):
+    root = Path(root).resolve()
     return local(root, stage_directory(root, run_id, stage).relative_to(root), filename)
 
 
@@ -282,14 +283,15 @@ def selection(root, run_id):
 
 
 def hashes(root, paths):
-    return {p.relative_to(root).as_posix(): sha(p) for p in sorted(paths) if p.is_file()}
+    root = Path(root).resolve()
+    return {p.resolve().relative_to(root).as_posix(): sha(p) for p in sorted(paths) if p.is_file()}
 
 
 def output_hashes(root, run_id, stage):
     directory = stage_directory(root, run_id, stage)
     paths = [p for p in directory.rglob('*') if p.is_file() and p.name != 'receipt.json' and p.suffix != '.tmp']
     for path in paths:
-        local(root, path.relative_to(root))
+        local(root, path.resolve().relative_to(Path(root).resolve()))
     return hashes(root, paths)
 
 
@@ -371,7 +373,7 @@ def select(root, run_id, offline=False):
     decisions(root).add('Selection resolved from the saved catalog and requested scope',
         'Explicit video IDs, inclusive cutoff, or all Videos with an explicit Live preference; duplicate IDs excluded.',
         run_id=run_id, actor='system', kind='selection', after=f"{len(result['entries'])} unique entries",
-        files=[artifact(root, run_id, 'select', 'selection.json').relative_to(root).as_posix()])
+        files=[artifact(root, run_id, 'select', 'selection.json').relative_to(Path(root).resolve()).as_posix()])
     print(f"Selected {len(result['entries'])} unique videos/replays", flush=True)
 
 
@@ -631,7 +633,7 @@ def deliver(root, run_id, offline=False):
     text(out / 'SHA256SUMS.txt', ''.join(f'{value}  {name}\n' for name, value in fingerprints.items()))
     fingerprints['SHA256SUMS.txt'] = sha(out / 'SHA256SUMS.txt')
     write(out / 'delivery.json', {'run_id': run_id, 'delivered_utc': now(), 'files': fingerprints})
-    write(root / 'delivery' / 'LATEST.json', {'run_id': run_id, 'directory': out.relative_to(root).as_posix(),
+    write(root / 'delivery' / 'LATEST.json', {'run_id': run_id, 'directory': out.relative_to(Path(root).resolve()).as_posix(),
                                             'manifest_sha256': sha(out / 'delivery.json')})
 
 

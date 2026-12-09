@@ -8,7 +8,7 @@ one file per video, and a checked collection report.
 
 [Start here](START_HERE.md) · [Try the offline demo](docs/DEMO.md) ·
 [Commands](docs/RUNNING.md) · [Verification](docs/VERIFICATION.md) ·
-[Privacy and limits](docs/PRIVACY.md)
+[Privacy and limits](docs/PRIVACY.md) · [CI results](https://github.com/jpet121/YouTube-Transcript-Tasker/actions/workflows/ci.yml)
 
 ## Get a first result
 
@@ -81,7 +81,7 @@ that every spoken word was captioned. Review important quotes against the source
 
 Public tests and the demo use synthetic data. Runtime data is ignored by Git and
 excluded by an allowlist-based release packager. See the recorded checks in
-[Verification](docs/VERIFICATION.md), including platform limits and pending CI results.
+[Verification](docs/VERIFICATION.md), including platform limits and CI results.
 
 Human guides use plain language informed by ASD-STE100. The
 [editorial review](docs/editorial-review.md) states its local checklist and limits.
