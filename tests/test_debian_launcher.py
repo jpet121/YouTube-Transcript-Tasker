@@ -16,7 +16,11 @@ class DebianLauncherTests(unittest.TestCase):
     def posix(path):
         if os.name != 'nt':
             return str(path)
-        return subprocess.check_output([SHELL, '-c', 'cygpath -u "$1"', 'sh', str(path)], text=True).strip()
+        unix = subprocess.check_output([SHELL, '-c', 'cygpath -u "$1"', 'sh', str(path.resolve())], text=True).strip()
+        # Match the launcher's physical spelling, including Git Bash /tmp mounts.
+        return subprocess.check_output([SHELL, '-c',
+            'CDPATH= cd -P -- "$(dirname -- "$1")" && printf "%s/%s\\n" "$(pwd -P)" "$(basename -- "$1")"',
+            'sh', unix], text=True).strip()
 
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix='tasker-shell-test-')
