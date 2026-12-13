@@ -1,18 +1,15 @@
-# Windows host-policy launch issue
+# Diagnose Windows launcher rejection
 
-Use `python scripts/tasker.py new ...` for fresh collections. The menu uses the
-same command. The legacy `start` alias remains for compatibility.
+Prefer tasker.py new for fresh collections.
+Retain start only for legacy command compatibility.
+Distinguish host rejection before Python starts from application errors or caption-network failures.
 
-Some Windows Codex sessions classify a separate `start` argument plus a URL as a
-shell URL-launch request, even when they are arguments to a harmless Python command.
-The [upstream report](https://github.com/openai/codex/issues/45793) includes an
-output-only reproducer. Rejection occurs before Python starts, so it cannot be fixed
-by changing caption settings inside the tasker.
+Compare arguments using output-only reproductions when the host rejects a command.
+Consult the recorded 2026-12-09 finding: this session rejected the separate token start with an HTTPS URL.
+Treat that finding as a scoped command-classification false positive, rather than a diagnosis of every future rejection.
+Consult the related upstream report when relevant: https://github.com/openai/codex/issues/45793
 
-The `new` command avoids that shell-name collision. It uses the same collection
-logic, visible URL arguments and data controls. It does not change global rules,
-sandbox settings or approval policy. It does not patch Codex itself.
-
-An unknown rejection needs separate diagnosis. Do not hide or encode arguments to
-evade it. A later YouTube caption block is also a separate issue; use the saved
-cooldown and [normal browser fallback](BROWSER-FALLBACK.md).
+Keep URLs visible and host protections intact.
+Avoid hidden or encoded retries to evade unexplained rejection.
+Use BROWSER-FALLBACK.md for a separate caption-library network block after successful launch.
+Report the actual acquisition method and inspect verification before claiming completion.

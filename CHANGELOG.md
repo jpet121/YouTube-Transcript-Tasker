@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 — cleanup and collection safeguards
+
+- Preserve public exact-URL selection and add explicit ID and bounded-range controls.
+- Refactor command, integrity, decision, and cleanup operations.
+- Keep incomplete diagnostics, raw captions, and interrupted cleanup inspectable.
+- Consolidate fictional examples and duplicate guides; remove stale working records.
+- Retain public privacy gates, release checks, licenses, and CI.
+- Inspect current checks rather than reusing historical result counts.
+
 ## 1.0.1 — documentation and learning workflow
 
 - Explain the transcript-based learning need and the separate analysis step.

@@ -44,7 +44,7 @@ class PublicReleaseTests(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_private_or_escaping_manifest_paths_are_rejected(self):
-        for bad in ['runs/private.txt','DECISIONS.md','../outside.txt']:
+        for bad in ['runs/private.txt','DECISIONS.md','../outside.txt','debug.log','DBG-one.json']:
             with self.subTest(path=bad):
                 self.manifest(self.names+[bad])
                 with self.assertRaisesRegex(ValueError,'Not a public'):build_release(self.root,self.output)

@@ -2,7 +2,7 @@
 
 | ID | Requirement | Main check |
 | --- | --- | --- |
-| R1 | Select exact URLs, an explicit newest-through range, or all Videos | Exact scope/order tests |
+| R1 | Select exact URLs/IDs, inclusive newest-through or bounded ranges, or all Videos | Exact scope/order tests |
 | R2 | Show menu titles/count before requesting captions | Declined-review test |
 | R3 | Keep every run isolated and resumable | Workflow and receipt tests |
 | R4 | Preserve original caption wording and label text overrides | Assembly/provenance tests |
@@ -11,7 +11,7 @@
 | R7 | Provide Windows and Debian/XFCE launch paths | Platform-specific process/shell fixtures |
 | R8 | Offer a useful offline first result without an account | Synthetic demo |
 | R9 | Ship no private runtime data or personal history | Allowlist, scanner, ZIP inventory and review |
-| R10 | Document limits, data locations, recovery and actual evidence | Human guides and scoped editorial review |
+| R10 | Document limits, data locations, recovery and actual evidence | Human guides, current verification, and disclosed limits |
 
 Add complexity only when a stated requirement needs it. The current output is a
 folder-based tool, not a web app. Keep commands and artifact checks usable without an LLM.

@@ -4,7 +4,12 @@
 stages/01_discover/output/<id>/catalog.json; runs/<id>/request.json; references/FORMATS.md.
 
 ## Process
-For exact video IDs, select only those channel members in the requested order; reject a missing member. Otherwise match the cutoff title uniquely, including it, or honor explicit all-Videos scope. For range/all scope, deduplicate IDs and append opted-in completed Live replays. For an exact list, include only named eligible replays. Stop on absent or ambiguous boundaries.
+Honor exactly one scope mode from references/FORMATS.md.
+Reject unknown/duplicate named IDs, missing/duplicate/reversed
+endpoints and empty selections. Exclude Shorts, deduplicate IDs and append requested
+completed Live replays; list upcoming/live exclusions. Print every actual selected
+title/ID and count before any caption request. Ask to continue in the menu; preserve declined selections for explicit resume.
+Never expand a named set into a range.
 
 ## Outputs and completion
 selection.json; receipt.json. Done when every selected ID is justified by the saved catalog and request.

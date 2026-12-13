@@ -1,73 +1,58 @@
-# Command reference
+# Run collections
 
-Use Python 3.10 or newer. `Run Tasker.cmd` and `Run Tasker.sh` forward the same
-arguments. [Start here](../START_HERE.md) is the shorter guide for menu users.
+Open Run Tasker.cmd on Windows or Run Tasker.sh on Debian/XFCE.
+Read DEBIAN.md for first-use setup.
+For agent operation, request an initial read of the absolute TASKER.md path.
 
-## New collection
+## Choose scope
+- Specify repeated --video-url values for exact watch URLs or youtu.be links, preserving order.
+- Specify repeated --video-id values for exact named membership in the requested order.
+- Specify --from-title and --through-title for an inclusive first-to-last range.
+- Specify --through-title alone for newest through the exact cutoff.
+- Specify --all for the saved catalog's Videos; add --include-live for completed Live replays.
+- For named lists, use --include-live only to permit explicitly named completed replays; avoid appending unrequested items.
+- Treat a supplied --catalog PATH as a snapshot, rather than the live channel's current inventory.
+- Use --until select to save a preview before captions.
+- Use --review-selection to request confirmation on new or resume.
+- Resume the saved scope explicitly after declining a preview; start a fresh run for different scope.
+- Read DATA-MANAGEMENT.md before choosing how to handle existing pulls.
 
-Choose one scope. These flags cannot be combined with each other:
-
-| Flag | Meaning |
-| --- | --- |
-| `--video-url URL` | One exact video; repeat the flag to form an ordered list |
-| `--through-title "TITLE"` | Every upload from newest through one exact title, inclusive |
-| `--all` | All uploaded Videos |
-
-`--channel URL` is required. `--include-live` opts in to completed Live replays.
-With exact URLs, only explicitly named eligible replays are selected; unrelated
-replays are not appended. Live or upcoming items are not collected.
-
-```text
-python scripts/tasker.py new --channel CHANNEL_URL --video-url WATCH_URL --until select
-python scripts/tasker.py new --channel CHANNEL_URL --through-title "EXACT TITLE" --until select
-python scripts/tasker.py new --channel CHANNEL_URL --all --until select
-```
-
-`--until select` saves a review point before caption requests. Inspect the selected
-titles/count, then `resume --run-id RUN_ID`. The interactive menu does this review
-automatically. Direct CLI commands without `--until` proceed with their explicit scope.
-Two-boundary ranges do not have a native from/to flag. Use exact URLs for a short
-list, or an explicit verified catalog snapshot for a bounded range.
-
-`--catalog PATH` supplies an explicit catalog snapshot. Its channel must match.
-`--offline` uses saved captions only. Neither flag invents a missing caption.
-See [examples](EXAMPLES.md) and [artifact formats](../references/FORMATS.md).
-
-## Existing data
-
-When active pulls exist, a noninteractive command must specify `--existing-data`
-as `keep`, `archive` or `delete-all`. Archive/delete also requires a current exact
-`--confirm` token. Add `--reason "WHY"` to record the actual rationale.
-Read [Data management](DATA-MANAGEMENT.md) for previews, preserved data and recovery.
-
-## Continue, inspect or repair
+## Commands
+Prefix commands with the available Python executable, or pass their arguments to the launcher.
+Use absolute launcher paths when working outside this folder.
 
 ```text
-python scripts/tasker.py status --run-id RUN_ID
+python scripts/tasker.py doctor
+python scripts/tasker.py setup
+python scripts/tasker.py new --channel https://www.youtube.com/@CHANNEL --video-url https://youtu.be/VIDEO_ID_01 --video-url https://youtu.be/VIDEO_ID_02 --review-selection
+python scripts/tasker.py new --channel https://www.youtube.com/@CHANNEL --through-title "Exact last title" --include-live
+python scripts/tasker.py new --channel https://www.youtube.com/@CHANNEL --from-title "First title" --through-title "Last title" --review-selection
+python scripts/tasker.py new --channel https://www.youtube.com/@CHANNEL --video-id VIDEO_ID_01 --video-id VIDEO_ID_02 --review-selection
+python scripts/tasker.py new --channel https://www.youtube.com/@CHANNEL --all --until select
+python scripts/tasker.py status
 python scripts/tasker.py resume --run-id RUN_ID
-python scripts/tasker.py verify --run-id RUN_ID
 python scripts/tasker.py stage assemble --run-id RUN_ID
-python scripts/tasker.py stage verify --run-id RUN_ID
-python scripts/tasker.py stage deliver --run-id RUN_ID
-python scripts/tasker.py import-caption --run-id RUN_ID --file CAPTION_JSON
+python scripts/tasker.py verify --run-id RUN_ID
+python scripts/tasker.py import-caption --run-id RUN_ID --file captions.json
+python scripts/tasker.py demo
 ```
 
-Use a new run for a new scope. Resume preserves the saved request. Explicit stage
-reruns retain prior versions and make later stages stale. An override goes in
-`runs/RUN_ID/edits/VIDEO_ID.txt`; record its reason before rebuilding the final stages.
+Prefer new for fresh requests; retain start only for legacy command compatibility.
+Use --offline to restrict collection to saved captions.
+Consult LAUNCH-TROUBLESHOOTING.md for host rejection before Python starts.
 
-`doctor` checks Python and libraries. `setup` installs the pinned requirements into
-the workspace's `.runtime/` folder. Neither command collects captions.
+## Correct text
+Place the complete approved transcript body in runs/<id>/edits/<video-id>.txt.
+Record its actual reason and affected file using DECISIONS.md.
+Rerun assemble, verify, and deliver after assembly changes.
+Inspect the edited label and provenance while preserving original captions and history.
+Explicitly rerun the owning stage after reviewing any other changed stage output.
 
-## Exit status and completion
-
-| Exit code | Meaning |
-| --- | --- |
-| `0` | The requested command succeeded; a review-only command may still leave a pending run |
-| `1` | Invalid input, integrity error or another failure |
-| `2` | Blocked or incomplete work |
-| `130` | Terminal interruption |
-
-A collection is complete only when all six stages pass and delivery hashes match.
-Status, run state and verification show the actual result. A successful setup or
-selection command is not evidence that collection finished.
+## Locate results
+Read status and runs/<id>/state.json to locate progress.
+Follow delivery/LATEST.json to the verified delivery folder.
+Open its combined text, CSV, verification, provenance, and hashes.
+Find individual transcripts in stages/04_assemble/output/<id>/individual/.
+For missing captions, follow stages/03_collect/output/<id>/partial/LATEST.json to incomplete diagnostics.
+Use the verified delivery after a successful resume supersedes those diagnostics.
+Interpret exit 0 as success, 1 as a runtime/input-data error, and 2 as blocked/incomplete or invalid CLI syntax.

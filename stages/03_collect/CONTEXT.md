@@ -8,6 +8,10 @@ Read only selected video IDs. Save original English caption segments and their h
 
 ## Outputs and completion
 captions/<id>.json; report.json; receipt.json only when every selected item is covered. Missing captions mean blocked/incomplete.
+On missing items, write incomplete combined/CSV/provenance/available individual previews under this stage's partial/<version>/.
+Withhold the completion receipt and assembly; follow partial/LATEST.json for the newest diagnostic.
+Preserve prior versions; after successful resume mark the pointer superseded and
+use the later verified delivery. No stale individual inventory is reused.
 
 Use `scripts/tasker.py stage collect --run-id ID` for an explicit single-stage rerun.
 Per-run files go in this stage's output/<run-id>/ directory.

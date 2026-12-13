@@ -1,4 +1,4 @@
-"""Behavioral checks use synthetic captions in temporary, isolated workspaces."""
+"""Check synthetic captions in temporary, isolated workspaces."""
 from contextlib import redirect_stdout
 import hashlib
 import importlib.util
@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from resource_fixtures import ContendedReplace, ScriptedCaptions, windows_read_lock
 
 FACTORY = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('tasker', FACTORY / 'scripts' / 'tasker.py')
@@ -47,6 +47,8 @@ class FreshTaskerTests(unittest.TestCase):
                                    {'id': 'video000003', 'title': 'Older', 'duration': 120}],
                         'streams': [{'id': 'replay00001', 'title': 'Replay', 'duration': 120, 'live_status': 'was_live'},
                                     {'id': 'live0000001', 'title': 'Still live', 'duration': 120, 'live_status': 'is_live'}]}
+        for entry in self.catalog['videos'] + self.catalog['streams']:
+            entry['url'] = 'https://www.youtube.com/watch?v=' + entry['id']
         self.catalog_path = self.root / 'fixture-catalog.json'
         tasker.write(self.catalog_path, self.catalog)
         self.output = io.StringIO()
@@ -87,26 +89,67 @@ class FreshTaskerTests(unittest.TestCase):
         self.assertEqual(fixtures_state['status'],'complete')
         self.assertTrue(tasker.verification(alias,run_id)['ok'])
 
+    def test_digest_preserves_path_and_string_contract(self):
+        path = self.root / 'digest.txt'
+        raw = b'A known independent hashing fixture.\n'
+        path.write_bytes(raw)
+        expected = hashlib.sha256(raw).hexdigest()
+        self.assertEqual(tasker.sha(path), expected)
+        self.assertEqual(tasker.sha(str(path)), expected)
+
     def test_atomic_write_retries_transient_locks_and_preserves_original_on_failure(self):
         target = self.root / 'manifest.json'
         target.write_bytes(b'original')
-        replace = tasker.os.replace
-        attempts = []
-        def transient(source, destination):
-            attempts.append(1)
-            if len(attempts) < 3:
-                raise PermissionError('simulated synchronization lock')
-            return replace(source, destination)
-        with patch.object(tasker.os, 'replace', side_effect=transient), patch.object(tasker.time, 'sleep'):
-            tasker.write_bytes(target, b'replacement')
+        transient = ContendedReplace(2)
+        delays = []
+        tasker.write_bytes(target, b'replacement', replace=transient, sleep=delays.append)
         self.assertEqual(target.read_bytes(), b'replacement')
-        self.assertEqual(len(attempts), 3)
-        with patch.object(tasker.os, 'replace', side_effect=PermissionError('persistent lock')) as blocked, patch.object(tasker.time, 'sleep'):
-            with self.assertRaises(PermissionError):
-                tasker.write_bytes(target, b'must not replace')
-            self.assertEqual(blocked.call_count, 8)
+        self.assertEqual(transient.calls, 3)
+        self.assertEqual(delays, [.1, .2])
+        blocked = ContendedReplace(8)
+        delays.clear()
+        with self.assertRaises(PermissionError):
+            tasker.write_bytes(target, b'must not replace', replace=blocked, sleep=delays.append)
+        self.assertEqual(blocked.calls, 8)
+        self.assertEqual(len(delays), 7)
         self.assertEqual(target.read_bytes(), b'replacement')
         self.assertFalse(list(self.root.glob('*.tmp')))
+
+    def test_replacement_fault_adapter_contract_delegates_actual_atomic_replace(self):
+        source, target = self.root / 'source', self.root / 'destination'
+        source.write_bytes(b'new bytes')
+        target.write_bytes(b'old bytes')
+        replacement = ContendedReplace(1)
+        with self.assertRaises(PermissionError):
+            replacement(source, target)
+        self.assertEqual(source.read_bytes(), b'new bytes')
+        self.assertEqual(target.read_bytes(), b'old bytes')
+        replacement(source, target)
+        self.assertFalse(source.exists())
+        self.assertEqual(target.read_bytes(), b'new bytes')
+
+    @unittest.skipUnless(sys.platform == 'win32', 'Actual Windows sharing violation')
+    def test_atomic_write_real_windows_lock_preserves_original_and_cleans_temp(self):
+        target = self.root / 'locked.json'
+        target.write_bytes(b'original')
+        with windows_read_lock(target):
+            with self.assertRaises(PermissionError):
+                tasker.write_bytes(target, b'replacement')
+            self.assertEqual(target.read_bytes(), b'original')
+            self.assertFalse(list(self.root.glob('*.tmp')))
+        tasker.write_bytes(target, b'replacement')
+        self.assertEqual(target.read_bytes(), b'replacement')
+
+    def test_scripted_caption_adapter_contract_matches_saved_caption_interface(self):
+        entry = self.catalog['videos'][0]
+        data = caption(entry['id'])
+        provider = ScriptedCaptions(data, PermissionError('fixture failure'))
+        self.assertIs(provider(entry, {'languages': ['en']}), data)
+        self.assertIs(tasker.validate_caption(data, entry, ['en']), data)
+        self.assertEqual(data['segments'][0]['text'], caption(entry['id'])['segments'][0]['text'])
+        with self.assertRaisesRegex(PermissionError, 'fixture failure'):
+            provider(entry, {'languages': ['en']})
+        self.assertEqual(provider.calls, [('video000001', ('en',)), ('video000001', ('en',))])
 
     def test_range_is_inclusive_and_live_is_explicit(self):
         run_id = self.finished()
@@ -126,14 +169,18 @@ class FreshTaskerTests(unittest.TestCase):
     def test_absent_and_ambiguous_boundary_fetch_nothing(self):
         for boundary, ambiguous in [('Absent title', False), ('Newest', True)]:
             if ambiguous:
-                self.catalog['videos'].append(dict(self.catalog['videos'][0], id='extra000001'))
+                self.catalog['videos'].append(dict(self.catalog['videos'][0], id='extra000001',
+                    url='https://www.youtube.com/watch?v=extra000001'))
                 tasker.write(self.catalog_path, self.catalog)
-            run_id = self.create(boundary=boundary)
-            with patch.object(tasker, 'network_caption') as network:
-                with self.assertRaises(ValueError):
-                    self.pipeline(run_id)
-                network.assert_not_called()
-            self.assertFalse(tasker.stage_directory(self.root, run_id, 'collect').exists())
+            network = ScriptedCaptions()
+            # Invalid saved scope may be rejected at new-run validation itself.
+            before = set((self.root / 'runs').iterdir())
+            with self.assertRaises(ValueError):
+                run_id = self.create(boundary=boundary)
+                self.pipeline(run_id, caption_fetcher=network)
+            self.assertEqual(network.calls, [])
+            for created in set((self.root / 'runs').iterdir()) - before:
+                self.assertFalse(tasker.stage_directory(self.root, created.name, 'collect').exists())
 
     def test_all_videos_and_deduplication(self):
         self.catalog['videos'].insert(1, dict(self.catalog['videos'][0]))
@@ -147,11 +194,11 @@ class FreshTaskerTests(unittest.TestCase):
         first = self.finished()
         path = tasker.artifact(self.root, first, 'assemble', 'Combined transcripts.txt')
         original_hash = tasker.sha(path)
-        with patch.object(tasker, 'network_caption') as network:
-            self.pipeline(first, offline=True)
-            second = self.create()
-            self.pipeline(second, offline=True)
-            network.assert_not_called()
+        network = ScriptedCaptions()
+        self.pipeline(first, offline=True, caption_fetcher=network)
+        second = self.create()
+        self.pipeline(second, offline=True, caption_fetcher=network)
+        self.assertEqual(network.calls, [])
         self.assertNotEqual(first, second)
         self.assertEqual(tasker.sha(path), original_hash)
         self.assertEqual(tasker.verification(self.root, first)['selected'], 3)
@@ -163,10 +210,10 @@ class FreshTaskerTests(unittest.TestCase):
 
     def test_missing_offline_captions_are_incomplete(self):
         run_id = self.create()
-        with patch.object(tasker, 'network_caption') as network:
-            with self.assertRaises(tasker.Blocked):
-                self.pipeline(run_id, offline=True)
-            network.assert_not_called()
+        network = ScriptedCaptions()
+        with self.assertRaises(tasker.Blocked):
+            self.pipeline(run_id, offline=True, caption_fetcher=network)
+        self.assertEqual(network.calls, [])
         self.assertEqual(tasker.state(self.root, run_id)['status'], 'blocked')
         self.assertFalse(tasker.artifact(self.root, run_id, 'deliver', 'delivery.json').exists())
 
@@ -174,10 +221,10 @@ class FreshTaskerTests(unittest.TestCase):
         run_id = self.create(all_videos=True, live=False)
         class IpBlocked(Exception):
             pass
-        with patch.object(tasker, 'network_caption', side_effect=[caption('video000001'), IpBlocked('test block')]) as network:
-            with self.assertRaises(tasker.Blocked):
-                self.pipeline(run_id)
-            self.assertEqual(network.call_count, 2)
+        network = ScriptedCaptions(caption('video000001'), IpBlocked('test block'))
+        with self.assertRaises(tasker.Blocked):
+            self.pipeline(run_id, caption_fetcher=network)
+        self.assertEqual(len(network.calls), 2)
         self.assertTrue(tasker.artifact(self.root, run_id, 'collect', 'captions/video000001.json').exists())
         report = tasker.read(tasker.artifact(self.root, run_id, 'collect', 'report.json'))
         self.assertEqual(report['completed'], 1)
@@ -185,18 +232,19 @@ class FreshTaskerTests(unittest.TestCase):
             path = self.root / (video_id + '.json')
             tasker.write(path, caption(video_id))
             tasker.import_caption(self.root, run_id, path)
-        with patch.object(tasker, 'network_caption') as network:
-            self.pipeline(run_id, offline=True)
-            network.assert_not_called()
+        network = ScriptedCaptions()
+        self.pipeline(run_id, offline=True, caption_fetcher=network)
+        self.assertEqual(network.calls, [])
         self.assertEqual(tasker.status(self.root, run_id)['status'], 'complete')
         # The same cooldown also applies to a different fresh run on this workspace.
-        self.catalog['videos'] = [{'id': 'extra000001', 'title': 'Uncached', 'duration': 120}]
+        self.catalog['videos'] = [{'id': 'extra000001', 'title': 'Uncached', 'duration': 120,
+                                  'url': 'https://www.youtube.com/watch?v=extra000001'}]
         tasker.write(self.catalog_path, self.catalog)
         other = self.create(all_videos=True, live=False)
-        with patch.object(tasker, 'network_caption') as network:
-            with self.assertRaises(tasker.Blocked):
-                self.pipeline(other)
-            network.assert_not_called()
+        network = ScriptedCaptions()
+        with self.assertRaises(tasker.Blocked):
+            self.pipeline(other, caption_fetcher=network)
+        self.assertEqual(network.calls, [])
 
     def test_browser_import_rejects_wrong_video_language_and_truncation(self):
         run_id = self.create(live=False)
@@ -268,18 +316,31 @@ class FreshTaskerTests(unittest.TestCase):
         self.assertEqual(tasker.status(self.root, run_id)['status'], 'complete')
 
     def test_cli_can_start_and_verify_an_isolated_run_from_another_directory(self):
-        self.check_collection_cli('start')
-
-    def test_new_cli_collects_and_verifies_through_all_six_stages(self):
-        self.check_collection_cli('new')
-
-    def check_collection_cli(self, verb):
+        verb = 'start'
         (self.root / 'scripts').mkdir()
         shutil.copyfile(FACTORY / 'scripts' / 'tasker.py', self.root / 'scripts' / 'tasker.py')
         for name in ('tasker_records.py', 'tasker_data.py'):
             shutil.copyfile(FACTORY / 'scripts' / name, self.root / 'scripts' / name)
         self.cache('video000001', 'video000002')
-        command = [sys.executable, '-X', 'utf8', str(self.root / 'scripts' / 'tasker.py')]
+        command = [sys.executable, '-B', '-X', 'utf8', str(self.root / 'scripts' / 'tasker.py')]
+        start = subprocess.run(command + [verb, '--channel', self.catalog['channel'], '--through-title', "Stop 'here'",
+                                         '--catalog', str(self.catalog_path), '--offline'], cwd=self.root.parent,
+                               capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(start.returncode, 0, start.stderr)
+        run_id = tasker.latest(self.root)
+        verified = subprocess.run(command + ['verify', '--run-id', run_id], cwd=self.root.parent,
+                                  capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(verified.returncode, 0, verified.stderr)
+        self.assertTrue(json.loads(verified.stdout)['ok'])
+
+    def test_new_cli_collects_and_verifies_through_all_six_stages(self):
+        verb = 'new'
+        (self.root / 'scripts').mkdir()
+        shutil.copyfile(FACTORY / 'scripts' / 'tasker.py', self.root / 'scripts' / 'tasker.py')
+        for name in ('tasker_records.py', 'tasker_data.py'):
+            shutil.copyfile(FACTORY / 'scripts' / name, self.root / 'scripts' / name)
+        self.cache('video000001', 'video000002')
+        command = [sys.executable, '-B', '-X', 'utf8', str(self.root / 'scripts' / 'tasker.py')]
         start = subprocess.run(command + [verb, '--channel', self.catalog['channel'], '--through-title', "Stop 'here'",
                                          '--catalog', str(self.catalog_path), '--offline'], cwd=self.root.parent,
                                capture_output=True, text=True, encoding='utf-8')

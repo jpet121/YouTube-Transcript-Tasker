@@ -1,6 +1,5 @@
 """Real Windows process forwarding, with private data confined to a temporary fixture."""
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys

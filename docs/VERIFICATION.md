@@ -1,27 +1,6 @@
-# Verification and evidence
+# Verify actual behavior
 
-The public source uses synthetic captions in tests and in the demo. It ships no
-real collection as proof. A test passing does not guarantee future YouTube access.
-
-## Local checks for version 1.0.0
-
-| Check | Observed result | Scope |
-| --- | --- | --- |
-| Python suite | 58 tests passed on Windows, Python 3.12 | Temporary synthetic workspaces, including equivalent root spellings |
-| Browser capture helper | 5 fixture cases passed | Node fixtures; no live browser or network |
-| Offline demo | 2 of 2 fictional transcripts verified | Real pipeline in a separate new workspace |
-| Windows launcher | Status and failure exit-code tests passed | Real local command processes |
-| Debian launcher | Shell fixtures passed | Git Bash on Windows; native Debian UI not tested |
-| Public source and release ZIP | Checked by the release scripts and final packaging receipt | Allowlist, common-secret checks and checksums |
-| GitHub Actions | Results are recorded in [Actions](https://github.com/jpet121/YouTube-Transcript-Tasker/actions/workflows/ci.yml) and release notes | Windows 3.12 and Ubuntu 3.10/3.14 matrix |
-
-The first hosted run passed on both Ubuntu versions. Windows exposed a comparison
-between short and long spellings of one temporary path. A local reproduction failed
-on that behavior, then passed with canonical workspace paths. The Windows shell
-fixtures now also use physical Git Bash paths. The failing run remains in Actions;
-inspect the checks on the exact release commit for the final result.
-
-## Reproduce
+Run from a clean source checkout with installed Python 3.10+ and Node:
 
 ```sh
 python -B -m unittest discover -s tests -v
@@ -31,19 +10,23 @@ python scripts/check_public.py --strict-tree
 python scripts/package_release.py
 ```
 
-Python tests and the offline demo need no third-party packages. Node is needed only
-for the JavaScript fixture tests. The POSIX launcher tests need a shell. Platform-only
-tests may be skipped on other systems; inspect the actual test output.
+Inspect each exit status and actual output; record results against the exact commit.
+Inspect [GitHub Actions](https://github.com/jpet121/YouTube-Transcript-Tasker/actions/workflows/ci.yml) for Ubuntu and Windows matrix results.
+Credit platform-specific skips only as skips.
+Use the POSIX shell fixtures separately from native Debian/XFCE interaction.
+Treat DOM fixtures as isolated JavaScript checks rather than real-browser evidence.
 
-The package includes regression cases for exact list/order, malformed and duplicate
-URLs, declined menu review, legacy receipt compatibility, tampering, archive corruption,
-shared caches, partial cleanup, path escape/junction refusal, read-only Windows folders,
-and public-package leakage. The demo refuses to overwrite an existing destination.
+## Inspect contracts
 
-## What verification proves
+Check named IDs/URLs, ordered membership, ranges, Shorts exclusions, and malformed input refusal.
+Check selection review before captions, original wording, edited labels, partial diagnostics, and verified delivery.
+Exercise receipt tampering, interrupted cleanup, shared caches, archives, and unplanned-file conflicts.
+Verify public allowlists, secret sentinels, ZIP inventories, checksums, and refusal to overwrite existing destinations.
+Keep fixtures fictional and local; avoid using private collections as public proof.
 
-For a finished run, the tasker recomputes scope, unique IDs, source hashes, rendered
-words, file inventory, provenance and stage dependencies. The final manifest records
-the delivery hashes. These checks detect byte changes and obvious timing gaps.
-They do not prove that automatic captions contain every spoken word, or that an AI
-operator always understands an ambiguous request. Scope review remains a human step.
+## Preserve known boundaries
+
+Distinguish current source checks from historical release results.
+Avoid claiming current caption availability, spoken-word completeness, native desktop usability, or arbitrary agent equivalence.
+Read [Known limits](../KNOWN_LIMITS.md) and [Maintenance](MAINTENANCE.md) for unresolved literal cleanup targets.
+Retain the pinned historical source for old-receipt verification rather than changing its checksum to satisfy metrics.

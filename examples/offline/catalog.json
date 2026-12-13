@@ -1,0 +1,9 @@
+{
+  "channel": "https://www.youtube.com/@FictionalOfflineDemo",
+  "captured_utc": "2026-12-13T00:00:00+00:00",
+  "videos": [
+    {"id": "demo0000001", "title": "Fictional orchard planning", "url": "https://www.youtube.com/watch?v=demo0000001", "duration": 120},
+    {"id": "demo0000002", "title": "Fictional orchard harvest", "url": "https://www.youtube.com/watch?v=demo0000002", "duration": 120}
+  ],
+  "streams": []
+}

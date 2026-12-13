@@ -1,27 +1,32 @@
 # Artifact contracts
 
-Catalog JSON contains `channel`, `captured_utc`, `videos`, and `streams`.
-Each entry has an 11-character YouTube `id`, nonempty `title`, optional canonical `url`,
-optional duration in seconds, and optional live_status. Videos are newest first.
-A custom catalog is an explicit snapshot, and its channel must match run scope.
+Require catalog fields `channel`, `captured_utc`, `videos`, and `streams`.
+Require each entry's 11-character YouTube `id`, nonempty `title`, and canonical `url`.
+Accept optional duration in seconds and live_status. Preserve newest-first Videos order.
+Treat custom catalogs as explicit snapshots; match their channel to run scope.
+Require explicit UTC captured_utc; reject boolean, negative, or nonfinite durations.
+Use https://www.youtube.com/watch?v=ID or /shorts/ID for the same ID.
+Recognize optional is_short booleans; avoid identifying Shorts from duration alone.
+Require both videos and streams arrays.
 
-Selection JSON contains `entries` in exact delivery order and `excluded_streams`.
-An explicit `video_ids` request selects only those IDs, in request order. Each ID
-must be in the saved channel catalog; named replays require Live opt-in and must be complete.
-Otherwise Videos run newest through the unique exact title match, inclusive, or all Videos
-when explicitly requested. Completed Live replays follow. Shorts are excluded.
-Live/upcoming streams are listed as excluded with their reason. IDs are unique.
+Require selection fields `entries` in delivery order and `excluded_streams`.
+Resolve exactly one named, bounded-range, newest-through, or all-Videos mode; follow docs/RUNNING.md for command syntax.
+Reject reversed, missing, or ambiguous endpoints and unknown or duplicate named IDs.
+Append opted-in completed Live replays for range/all scope; exclude Shorts.
+For exact lists, include only named items; require --include-live for explicitly named completed replays.
+List excluded live/upcoming streams with reasons. Require unique IDs.
 
-Caption JSON contains `video_id`, `language`, `language_code`, `is_generated`,
-optional `source`, and nonempty `segments` of {text, start, duration}. Times are
-finite nonnegative seconds with nondecreasing starts. Source text stays intact.
-Coverage checks flag a late beginning or an unexpectedly early ending; they
-detect obvious truncation and cannot prove every spoken word was captioned.
+Retain through_title/all_videos/include_live and optional from_title or video_ids in requests.
+Use scope_label_version=2 for new requests to identify supplied-catalog scope accurately.
+Preserve original wording and receipt identities for historical requests lacking that field.
 
-Each stage stores receipt.json: input hashes, output hashes, completion time.
-Resume checks receipts in dependency order. A changed input or generated output
-makes downstream work stale and prevents an unchecked complete status.
+Require caption fields `video_id`, `language`, `language_code`, `is_generated`, and nonempty `segments` of {text, start, duration}.
+Accept optional `source`; require finite nonnegative times with nondecreasing starts.
+Preserve source wording.
+Treat late beginnings and unexpectedly early endings as truncation warnings, rather than proof of spoken-word completeness.
 
-Delivery includes combined text, collection CSV, verification JSON, provenance
-JSON, and SHA256SUMS.txt. Verification checks the exact approved selection,
-original caption hashes, every rendered transcript, overrides, and ordering.
+Require each stage's receipt.json to bind input hashes, output hashes, and completion time.
+Check receipts in dependency order; require explicit owning-stage reruns after integrity changes.
+
+Include combined text, collection CSV, verification JSON, provenance JSON, and SHA256SUMS.txt in delivery.
+Verify approved selection, original caption hashes, every rendered transcript, overrides, and ordering.

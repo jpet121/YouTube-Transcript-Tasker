@@ -1,0 +1,7 @@
+Attribute this architectural adaptation to:
+Jake Van Clief and David McDermott, Interpretable Context Methodology: Folder Structure as Agentic Architecture.
+Identify the source as arXiv:2603.16021v2, March 18, 2026.
+Consult https://arxiv.org/abs/2603.16021v2 and https://doi.org/10.48550/arXiv.2603.16021.
+Retain the source license attribution: Creative Commons Attribution 4.0 International.
+Consult https://creativecommons.org/licenses/by/4.0/ for license terms.
+Avoid inferring author endorsement or expecting the original PDF in this package.

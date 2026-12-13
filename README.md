@@ -1,133 +1,65 @@
 # YouTube Transcript Tasker
 
-**Choose your videos. Keep the words, sources and proof in one folder.**
+Collect selected YouTube captions into readable files with source links, saved progress, and checked delivery.
+Use the menu or CLI without an AI account; optionally operate the folder with a filesystem-capable agent.
+Keep collection separate from later AI analysis and check important claims against the source.
 
-When I use a video series to learn something, I usually have a question in mind.
-I want to understand an idea well enough to use it in a build, a workflow or daily
-life. Watching every video, pausing and taking notes takes time.
+[Start here](START_HERE.md) · [Offline demo](docs/DEMO.md) · [Commands](docs/RUNNING.md) · [Checks](docs/VERIFICATION.md)
 
-I built this tool so I could collect a series once and return to it with better
-questions. It collects existing captions into combined and individual files, with
-source links and a checked collection report. I can then use AI to compare examples,
-find recurring principles and surface details I might miss while watching.
+## Try a first result
 
-Collection and analysis are separate. The tasker preserves the source material;
-it does not generate the analysis. I keep the captions and links so I can check an
-interpretation or watch a demonstration when the visuals matter.
-
-[Start here](START_HERE.md) · [Try the offline demo](docs/DEMO.md) ·
-[Commands](docs/RUNNING.md) · [Verification](docs/VERIFICATION.md) ·
-[Privacy and limits](docs/PRIVACY.md) · [CI results](https://github.com/jpet121/YouTube-Transcript-Tasker/actions/workflows/ci.yml)
-
-[Why folders, and how I learn from the files](docs/LEARNING-WORKFLOW.md)
-
-## Get a first result
-
-Install Python 3.10 or newer. Open a terminal in this folder and run:
+Install Python 3.10+, clone or download this source tree, and run:
 
 ```sh
 python scripts/demo.py
 ```
 
-Expected result: `PASS: 2 of 2 fictional transcripts verified.` The command prints
-the file to open. This demo needs no account, API key, package install or network
-access. Its caption text is synthetic. It does not use anyone's collected videos.
+Look for `PASS: 2 of 2 fictional transcripts verified.`
+Open the printed combined-file path.
+Use this invented example without network requests, dependency setup, or private collections.
+Read [Demo](docs/DEMO.md) before choosing an output directory.
 
-For real videos, follow [Start here](START_HERE.md). Windows and Debian launchers
-provide a menu. The menu shows the chosen titles and count before it requests captions.
+## Choose your scope
 
-## What you control
+| Task | Control |
+| --- | --- |
+| Select a named list | Repeat exact --video-url URLs or --video-id IDs, preserving order |
+| Select newest through a title | Supply --through-title |
+| Select a bounded range | Supply --from-title and --through-title |
+| Collect all Videos | Choose --all explicitly |
+| Include completed Live replays | Add --include-live |
+| Preview before captions | Use --until select or --review-selection |
+| Start another pull | Choose archive, delete, keep, or cancel |
+| Correct wording | Save an override and record its decision; retain original captions |
 
-| Your task | Control | Result |
-| --- | --- | --- |
-| Read a short list | Paste exact watch URLs | Only those videos, in your order |
-| Read a channel range | Choose newest through an exact title | An inclusive range you can review |
-| Collect all uploads | Select All Videos explicitly | The channel's Videos list |
-| Include recorded live videos | Opt in to completed Live replays | Live or upcoming streams stay excluded |
-| Start another pull | Archive, delete, keep or cancel | Previous work gets an explicit choice |
-| Correct a name or other text | Add an override and a decision | Original captions remain unchanged |
+Open Run Tasker.cmd on Windows or Run Tasker.sh on Debian/XFCE.
+Follow [Start here](START_HERE.md) for setup and existing-collection discovery.
+Review every selected title and count before collecting.
+Read [data management](docs/DATA-MANAGEMENT.md) before archiving or deleting saved work.
 
-If a title, count or scope is unclear, resolve it before collection. Two links do
-not silently become every upload between them. Exact URL selection checks channel
-membership and refuses missing or duplicate inputs.
+## Continue and learn
 
-### Keep control of previous collections
+Follow [the learning workflow](docs/LEARNING-WORKFLOW.md) to compare ideas across collected material.
+Read TASKER.md, applicable decisions, and saved state when switching chats or agents.
+Use [CONTEXT.md](CONTEXT.md) for file routing and [the ICM reference](references/ICM-ADAPTATION.md) for architecture.
+Load only relevant stage inputs; treat token savings as conditional rather than measured or guaranteed.
+Provide each agent's own filesystem, Python, and browser capabilities where required.
 
-- **Archive:** Create and verify a ZIP for each selected pull before clearing its active data.
-- **Delete:** Permanently clear a selected pull, or explicitly clear all active pulls.
-- **Keep:** Retain existing pulls alongside the new collection.
-- **Cancel:** Stop the new pull and leave the existing data alone.
+## Check boundaries
 
-Archive/delete requires confirmation tied to the previewed scope. Existing archives,
-program files and workspace decision history remain protected. Copies saved outside
-the managed folders are separate. A stopped collection or partial cleanup stays
-incomplete until the required work and checks finish. See [the human controls](docs/HUMAN-FIRST.md).
+Retrieve existing captions rather than transcribing audio or downloading media.
+Expect missing captions or request restrictions; follow [recovery](docs/TROUBLESHOOTING.md) and [browser fallback](docs/BROWSER-FALLBACK.md).
+Keep incomplete work visible; inspect verification before reporting completion.
+Check important quotes against videos because caption checks cannot establish spoken-word completeness.
+Read [privacy](docs/PRIVACY.md), [known limits](KNOWN_LIMITS.md), and [verification](docs/VERIFICATION.md) before broader claims.
 
-## Why use folders and files with a chat?
+## Maintain or share
 
-I can describe the work in chat. The folder retains the selected videos, requirements,
-decisions, original captions, progress and checked results. A later chat or another
-compatible agent can inspect those files instead of reconstructing the work from memory.
+Follow [maintenance](docs/MAINTENANCE.md), [contributing](CONTRIBUTING.md), and [release preparation](docs/RELEASING.md).
+Keep runtime data outside Git; package only reviewed PUBLIC_FILES.json entries.
+Retain the [MIT license](LICENSE), [third-party notices](THIRD_PARTY_NOTICES.md), and [security guidance](SECURITY.md).
+Use plain language inspired by ASD-STE100 without claiming certification or a controlled-dictionary audit.
+Inspect the exact commit's [CI results](https://github.com/jpet121/YouTube-Transcript-Tasker/actions/workflows/ci.yml).
 
-The files are portable. Tool access is environment-specific: another agent still needs
-filesystem access, Python and any browser tools required for the fallback. Copying the
-folder does not grant permissions or guarantee identical behavior from every model.
-
-### Potential token savings
-
-Clear file routing can let AI read only what the current step needs. Saved decisions
-and checkpoints can reduce repeated explanations, retries and reconstruction across
-chats. Scripts perform repetitive operations while AI handles interpretation and judgment.
-Savings depend on what the agent actually loads; placing everything in a folder does
-not itself reduce token use. This project claims no fixed savings percentage.
-
-## What this demonstrates
-
-This is a folder-first Python workflow with six stages and explicit artifact checks.
-It shows requirements-driven scope, recoverable work, source traceability and human
-control. It needs no web app, cloud database or paid AI account.
-
-```mermaid
-flowchart LR
-  A[Choose scope] --> B[Review titles and count]
-  B --> C[Collect existing captions]
-  C --> D[Assemble readable files]
-  D --> E[Verify words and hashes]
-  E --> F[Deliver files and report]
-```
-
-- Each run has its own request, saved state and source captions.
-- Missing captions stop completion and remain visible in the collection report.
-- Resume checks prior stage receipts. Changed inputs or outputs need explicit repair.
-- Archives verify before active data is removed. Interrupted cleanup stays pending.
-- Scoped decisions record changes and reasons; a note cannot override failed checks.
-- An optional AI operator can follow `TASKER.md`. Python performs the repeatable work;
-  it is not a connector required merely to let an AI read a folder.
-
-## Boundaries
-
-The tool retrieves existing captions; it does not transcribe audio or download media.
-YouTube can block requests or offer no transcript. A browser-capable operator can use
-the normal transcript panel and the supported import path. The standalone launcher
-does not automate a browser. No proxy rotation or access bypass is included.
-
-Caption errors can remain. Timing checks detect obvious truncation, but do not prove
-that every spoken word was captioned. Review important quotes against the source.
-
-## Explore or contribute
-
-[Architecture](docs/ARCHITECTURE.md) · [Run examples](docs/EXAMPLES.md) ·
-[Data controls](docs/DATA-MANAGEMENT.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) ·
-[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License](LICENSE)
-
-Public tests and the demo use synthetic data. Runtime data is ignored by Git and
-excluded by an allowlist-based release packager. See the recorded checks in
-[Verification](docs/VERIFICATION.md), including platform limits and CI results.
-
-Human guides use plain language informed by ASD-STE100. The
-[editorial review](docs/editorial-review.md) states its local checklist and limits.
-This project does not claim ASD-STE100 certification.
-
-Keywords: YouTube transcripts, existing captions, Python CLI, folder-first workflow,
-human review, learning from transcripts, reusable context, batch collection, provenance,
-resumable automation, Windows, Debian.
+Search terms: YouTube transcripts, existing captions, Python CLI, learning tools, folder-first workflow, reusable context.
+Additional terms: context engineering, batch processing, provenance, resumable automation, Windows, Debian.

@@ -1,5 +1,6 @@
 @echo off
 setlocal
+set PYTHONDONTWRITEBYTECODE=1
 if not exist "%~dp0scripts\tasker.py" goto missing_files
 if defined YOUTUBE_TASKER_PYTHON goto use_override
 where py >nul 2>nul

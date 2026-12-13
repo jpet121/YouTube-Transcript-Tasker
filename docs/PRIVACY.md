@@ -6,7 +6,7 @@ private checkpoints, credentials, screenshots or attached papers.
 
 ## During normal use
 
-Your working data stays in the local folders listed in [Architecture](ARCHITECTURE.md).
+Your working data stays in the local folders listed in [Architecture](../CONTEXT.md).
 It can include full captions, channel and video URLs, decisions, edits and history.
 If the folder is inside a sync service, that service can copy these files elsewhere.
 

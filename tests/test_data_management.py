@@ -1,15 +1,36 @@
-"""Approved CLI/launcher and on-disk outcomes; all pull data is synthetic/temporary."""
-from contextlib import redirect_stdout, redirect_stderr
+"""Check CLI/launcher and disk outcomes with synthetic, temporary pull data."""
+from contextlib import redirect_stdout
 import io
 import json
 import os
 from pathlib import Path
 import stat
+import shutil
+import subprocess
+import sys
 import unittest
-from unittest.mock import patch
+from resource_fixtures import windows_read_lock
 import test_tasker as fixtures
 
 tasker = fixtures.tasker
+
+
+class CorruptArchiveOnCleanup:
+    """Persist writes and introduce one deliberate archive fault during cleanup."""
+    def __init__(self, root, writer):
+        self.root, self.writer = root, writer
+        self.corruptions = 0
+
+    def __call__(self, path, content):
+        self.writer(path, content)
+        if self.corruptions or Path(path).parent != self.root / 'data' / 'actions':
+            return
+        journal = json.loads(content)
+        if journal['status'] == 'cleaning':
+            from zipfile import ZipFile
+            with ZipFile(self.root / journal['archives'][0]['path'], 'a') as archive:
+                archive.writestr('UNPLANNED.txt', 'tampered')
+            self.corruptions += 1
 
 
 class DataManagementTests(unittest.TestCase):
@@ -18,22 +39,33 @@ class DataManagementTests(unittest.TestCase):
         self.fixture.setUp()
         self.addCleanup(self.fixture.doCleanups)
         self.root = self.fixture.root
+        (self.root / 'scripts').mkdir()
+        for name in ('tasker.py', 'tasker_data.py', 'tasker_records.py'):
+            shutil.copyfile(fixtures.FACTORY / 'scripts' / name, self.root / 'scripts' / name)
 
     def cli(self, *args, answers=None):
-        out, err = io.StringIO(), io.StringIO()
-        with patch.object(tasker, 'ROOT', self.root), redirect_stdout(out), redirect_stderr(err), \
-             patch('builtins.input', side_effect=answers or EOFError('no interactive input')):
-            try:
-                code = tasker.main(list(args), interactive=answers is not None)
-            except SystemExit as exc:
-                code = exc.code
-            except (ValueError, OSError) as exc:
-                code = 1
-                err.write(str(exc))
-            except tasker.Blocked as exc:
-                code = 2
-                err.write(str(exc))
-        raw = out.getvalue()
+        command = [sys.executable, '-B', '-X', 'utf8']
+        if answers is None:
+            command += [str(self.root / 'scripts' / 'tasker.py')]
+        else:
+            # Real piped stdin exercises input(); main's documented interactive
+            # argument selects the interactive lifecycle even without a console.
+            bootstrap = """import sys
+sys.path.insert(0, sys.argv.pop(1))
+import tasker
+try:
+    raise SystemExit(tasker.main(sys.argv[1:], interactive=True))
+except tasker.Blocked as exc:
+    print('INCOMPLETE: ' + str(exc), file=sys.stderr)
+    raise SystemExit(2)
+except Exception as exc:
+    print('ERROR: ' + str(exc), file=sys.stderr)
+    raise SystemExit(1)
+"""
+            command += ['-c', bootstrap, str(self.root / 'scripts')]
+        process = subprocess.run(command + list(args), input='\n'.join(answers or []) + '\n',
+            cwd=self.root.parent, capture_output=True, text=True, encoding='utf-8', timeout=60)
+        code, raw = process.returncode, process.stdout
         data = None
         for i, value in enumerate(raw):
             if value != '{': continue
@@ -42,7 +74,7 @@ class DataManagementTests(unittest.TestCase):
                 if not raw[i + end:].strip(): data = candidate; break
             except ValueError:
                 pass
-        return code, data, raw + err.getvalue()
+        return code, data, raw + process.stderr
 
     def test_run_correction_is_explained_without_touching_original_caption(self):
         run_id = self.fixture.finished()
@@ -120,6 +152,7 @@ class DataManagementTests(unittest.TestCase):
         self.assertEqual(len(tasker.pull_data(self.root).active()), 2)
 
     def test_pre_upgrade_receipts_still_verify_without_rewriting_them(self):
+        all_videos = False
         import importlib.util
         import shutil
         fingerprint = '6e611df7adea992ca9c9eafb71125d08b3ad1000c4ed1df27be1504e1ca28c26'
@@ -130,15 +163,45 @@ class DataManagementTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('previous_tasker', source)
         previous = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(previous)
-        self.fixture.cache('video000001', 'video000002')
+        self.assertEqual(tasker.sha(source), fingerprint)
+        self.fixture.cache('video000001', 'video000002', 'video000003')
         with redirect_stdout(io.StringIO()):
-            run_id = previous.new_run(self.root, self.fixture.catalog['channel'], "Stop 'here'", False, False, self.fixture.catalog_path)
+            run_id = previous.new_run(self.root, self.fixture.catalog['channel'],
+                None if all_videos else "Stop 'here'", all_videos, False, self.fixture.catalog_path)
             previous.pipeline(self.root, run_id, offline=True)
         receipt = tasker.artifact(self.root, run_id, 'deliver', 'receipt.json')
         before = receipt.read_bytes()
         self.assertTrue(tasker.verification(self.root, run_id)['ok'])
         self.assertEqual(tasker.status(self.root, run_id)['status'], 'complete')
         self.assertEqual(receipt.read_bytes(), before)
+        self.assertEqual([entry['id'] for entry in tasker.selection(self.root, run_id)['entries']],
+                         ['video000001', 'video000002', 'video000003'] if all_videos else ['video000001', 'video000002'])
+
+    def test_pre_upgrade_all_receipts_still_verify_without_rewriting_them(self):
+        all_videos = True
+        import importlib.util
+        import shutil
+        fingerprint = '6e611df7adea992ca9c9eafb71125d08b3ad1000c4ed1df27be1504e1ca28c26'
+        source = fixtures.FACTORY / 'references/implementations' / (fingerprint + '.py')
+        target = self.root / 'references/implementations' / source.name
+        target.parent.mkdir(parents=True)
+        shutil.copyfile(source, target)
+        spec = importlib.util.spec_from_file_location('previous_tasker', source)
+        previous = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(previous)
+        self.assertEqual(tasker.sha(source), fingerprint)
+        self.fixture.cache('video000001', 'video000002', 'video000003')
+        with redirect_stdout(io.StringIO()):
+            run_id = previous.new_run(self.root, self.fixture.catalog['channel'],
+                None if all_videos else "Stop 'here'", all_videos, False, self.fixture.catalog_path)
+            previous.pipeline(self.root, run_id, offline=True)
+        receipt = tasker.artifact(self.root, run_id, 'deliver', 'receipt.json')
+        before = receipt.read_bytes()
+        self.assertTrue(tasker.verification(self.root, run_id)['ok'])
+        self.assertEqual(tasker.status(self.root, run_id)['status'], 'complete')
+        self.assertEqual(receipt.read_bytes(), before)
+        self.assertEqual([entry['id'] for entry in tasker.selection(self.root, run_id)['entries']],
+                         ['video000001', 'video000002', 'video000003'] if all_videos else ['video000001', 'video000002'])
 
     def confirmed(self, action, run_id=None):
         scope = ['--run-id', run_id] if run_id else ['--all']
@@ -209,15 +272,12 @@ class DataManagementTests(unittest.TestCase):
         self.assertEqual(len(data['archives']), 2)
         self.assertTrue(all(not (self.root / 'runs' / rid).exists() for rid in ids))
 
+    @unittest.skipUnless(os.name == 'nt', 'Actual Windows deletion lock')
     def test_interrupted_delete_remains_pending_and_can_finish(self):
         run_id = self.fixture.finished()
         scope, token = self.confirmed('delete')
         blocked = tasker.artifact(self.root, run_id, 'assemble', 'Combined transcripts.txt')
-        original_unlink = Path.unlink
-        def unavailable(path, *args, **kwargs):
-            if path == blocked: raise PermissionError('synthetic file lock')
-            return original_unlink(path, *args, **kwargs)
-        with patch.object(Path, 'unlink', unavailable):
+        with windows_read_lock(blocked):
             code, _, _ = self.cli('data', 'delete', *scope, '--confirm', token)
         self.assertEqual(code, 1)
         pending = self.cli('data', 'list')[1]['pending_cleanup']
@@ -233,21 +293,66 @@ class DataManagementTests(unittest.TestCase):
         self.assertEqual(self.cli('data', 'list')[1]['pending_cleanup'], [])
 
     def test_corrupt_archive_before_cleanup_never_removes_active_data(self):
-        from zipfile import ZipFile
         run_id = self.fixture.finished()
         original = tasker.artifact(self.root, run_id, 'assemble', 'Combined transcripts.txt').read_bytes()
         scope, token = self.confirmed('archive')
-        rename = Path.rename
-        def tamper(path, target):
-            result = rename(path, target)
-            if str(target).endswith('.zip'):
-                with ZipFile(target, 'a') as z: z.writestr('UNPLANNED.txt', 'tampered')
-            return result
-        with patch.object(Path, 'rename', tamper):
-            code, _, _ = self.cli('data', 'archive', *scope, '--confirm', token)
-        self.assertEqual(code, 1)
+        # Use PullData's existing writer interface to change the actual archive
+        # after its creation and before finish's mandatory integrity recheck.
+        writer = CorruptArchiveOnCleanup(self.root, tasker.write_bytes)
+        manager = tasker.PullData(self.root, tasker.STAGES, writer)
+        with self.assertRaisesRegex(ValueError, 'Archive file inventory changed'):
+            manager.apply('archive', all_runs=True, confirm=token)
+        self.assertEqual(writer.corruptions, 1)
         self.assertEqual(tasker.artifact(self.root, run_id, 'assemble', 'Combined transcripts.txt').read_bytes(), original)
         self.assertTrue(tasker.verification(self.root, run_id)['ok'])
+
+    @unittest.skipUnless(os.name == 'nt', 'Actual Windows deletion lock')
+    def test_pending_delete_refuses_new_work_before_further_removal(self):
+        self.check_pending_new_work('delete')
+
+    @unittest.skipUnless(os.name == 'nt', 'Actual Windows deletion lock')
+    def test_pending_archive_refuses_new_work_before_further_removal(self):
+        self.check_pending_new_work('archive')
+
+    def check_pending_new_work(self, action):
+        self.fixture.catalog['videos'] = self.fixture.catalog['videos'][:1]
+        self.fixture.catalog['streams'] = []
+        tasker.write(self.fixture.catalog_path, self.fixture.catalog)
+        self.fixture.cache('video000001')
+        run_id = self.fixture.create(all_videos=True, live=False)
+        self.fixture.pipeline(run_id, offline=True)
+        scope, token = self.confirmed(action)
+        blocked = tasker.artifact(self.root, run_id, 'assemble', 'Combined transcripts.txt')
+        with windows_read_lock(blocked):
+            code, _, raw = self.cli('data', action, *scope, '--confirm', token)
+        self.assertEqual(code, 1, raw)
+        pending = self.cli('data', 'list')[1]['pending_cleanup'][0]['transaction']
+        added = self.root / 'runs' / run_id / 'edits' / 'new-user-work.txt'
+        tasker.text(added, 'New fictional work created while cleanup was interrupted.')
+        before = {p.relative_to(self.root).as_posix(): tasker.sha(p)
+                  for p in self.root.rglob('*') if p.is_file()}
+        code, _, raw = self.cli('data', 'finish', '--transaction', pending, '--confirm', token)
+        self.assertEqual(code, 1, raw)
+        self.assertIn('unplanned', raw.casefold())
+        after = {p.relative_to(self.root).as_posix(): tasker.sha(p)
+                 for p in self.root.rglob('*') if p.is_file()}
+        self.assertEqual(before, after, 'Conflict must be refused before any further removal or journal update')
+        self.assertTrue((self.root / 'runs' / run_id / 'request.json').exists())
+        self.assertTrue((self.root / 'runs' / run_id / 'state.json').exists())
+        self.assertEqual(added.read_text(), 'New fictional work created while cleanup was interrupted.')
+        # Reconcile only this explicitly invented fixture file, then finish the
+        # unchanged original plan. No remaining data is silently added to scope.
+        added.unlink()
+        code, result, raw = self.cli('data', 'finish', '--transaction', pending, '--confirm', token)
+        self.assertEqual(code, 0, raw)
+        self.assertEqual(result['status'], 'complete')
+
+    def test_archive_fault_writer_contract_persists_exact_bytes_without_cleanup_phase(self):
+        writer = CorruptArchiveOnCleanup(self.root, tasker.write_bytes)
+        destination = self.root / 'writer-contract.json'
+        writer(destination, b'{"status": "preparing"}\n')
+        self.assertEqual(destination.read_bytes(), b'{"status": "preparing"}\n')
+        self.assertEqual(writer.corruptions, 0)
 
     def test_run_lock_and_workspace_lock_refuse_cleanup(self):
         run_id = self.fixture.finished()
