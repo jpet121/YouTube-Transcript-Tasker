@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 — visible Desktop workflow
+
+- Add Run Transcripts.cmd, simple instructions, a blank Input request and a visible Output folder.
+- Preview scope and selected titles/count before interactive caption collection.
+- Publish verified two-file reading copies, resume incomplete work and recover interrupted exports.
+- Preserve existing Collections, user edits, original captions and the public engine's exact-selection controls.
+- Support flat public-source folders and existing hidden .tasker Desktop layouts.
+- Exclude personal outputs and filled input requests from public packages.
+
 ## 1.1.0 — cleanup and collection safeguards
 
 - Preserve public exact-URL selection and add explicit ID and bounded-range controls.

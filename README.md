@@ -4,7 +4,26 @@ Collect selected YouTube captions into readable files with source links, saved p
 Use the menu or CLI without an AI account; optionally operate the folder with a filesystem-capable agent.
 Keep collection separate from later AI analysis and check important claims against the source.
 
-[Start here](START_HERE.md) · [Offline demo](docs/DEMO.md) · [Commands](docs/RUNNING.md) · [Checks](docs/VERIFICATION.md)
+[Start here](START_HERE.md) · [Desktop instructions](<START HERE.txt>) · [Offline demo](docs/DEMO.md) · [Commands](docs/RUNNING.md)
+
+## Use the visible Desktop launcher
+
+[Download the latest source ZIP](https://github.com/jpet121/YouTube-Transcript-Tasker/archive/refs/heads/main.zip), extract the complete folder, and install Python 3.10+.
+
+1. Double-click **Run Transcripts.cmd** on Windows.
+2. Choose **1** to edit **Input/Collection request.txt**, then save it.
+3. Choose **2** to start; review the channel, selected titles and count before collecting.
+4. Find verified **Transcripts.txt** and **Collection report.csv** inside **Output**.
+
+The Input request supports newest-through-title ranges or an explicit all-videos selection, with optional completed Live replays.
+The launcher also resumes interrupted collections and recovers completed reading copies.
+It offers local dependency setup when needed; no AI account or API key is required.
+Missing or blocked captions leave a visible next-step note in Output.
+The browser fallback still requires a browser-capable operator.
+
+The download contains a blank request and an Output placeholder, with no personal transcripts or run history.
+Existing Collections reading files stay intact; publication refuses edited or unrecognized destinations.
+Keep the complete extracted folder together.
 
 ## Try a first result
 
@@ -32,7 +51,8 @@ Read [Demo](docs/DEMO.md) before choosing an output directory.
 | Start another pull | Choose archive, delete, keep, or cancel |
 | Correct wording | Save an override and record its decision; retain original captions |
 
-Open Run Tasker.cmd on Windows or Run Tasker.sh on Debian/XFCE.
+Use the existing Run Tasker.cmd menu for exact URLs, IDs and bounded ranges on Windows.
+Use Run Tasker.sh on Debian/XFCE, or `python scripts/desktop.py` for the Input/Output interface.
 Follow [Start here](START_HERE.md) for setup and existing-collection discovery.
 Review every selected title and count before collecting.
 Read [data management](docs/DATA-MANAGEMENT.md) before archiving or deleting saved work.

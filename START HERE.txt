@@ -1,0 +1,32 @@
+YOUTUBE TRANSCRIPT TASKER
+
+1. Double-click Run Transcripts.cmd.
+2. Choose 1 to edit Input\Collection request.txt. Save the file and return to the menu.
+3. Choose 2 to review the request and start collecting.
+4. Review the selected titles and count before allowing captions to be collected.
+5. Open Output for the completed transcript collection and its report.
+
+In the request file:
+  Channel URL: paste the YouTube channel URL.
+  Selection: use "through title" for a range, or "all videos" for the whole channel.
+  Last video title: enter the exact oldest title for a range. Both boundaries are included.
+  Include live replays: choose yes or no.
+
+"Through title" collects EVERY upload from the newest video through that title.
+It does not mean just the first and last videos. Review the scope before agreeing.
+Use the existing Run Tasker menu or CLI for exact video links, IDs or bounded ranges.
+
+Input holds your editable request. Output holds verified reading copies in separate folders.
+Each completed folder contains Transcripts.txt and Collection report.csv.
+Existing results in Collections remain intact. Recover completed output can publish a verified copy to Output.
+New collections do not overwrite earlier results. Edited results are preserved.
+
+The launcher can resume interrupted collections and recover completed reading copies.
+Press Ctrl+C to interrupt a collection; use Resume incomplete collection to continue its saved selection.
+If YouTube blocks captions, read the Needs attention note in Output and ask Codex to continue.
+The standalone launcher cannot operate YouTube's browser transcript panel by itself.
+Videos without accessible captions remain incomplete; no transcript is invented.
+
+Python 3.10+ is required. The launcher offers local dependency setup if libraries are missing.
+Keep the complete source folder. The program also supports existing Desktop copies with hidden .tasker support.
+No API key or paid transcription service is required.

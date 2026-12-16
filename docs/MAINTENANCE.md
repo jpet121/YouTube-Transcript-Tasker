@@ -15,6 +15,7 @@ Inspect required source, docs, tests, fixtures, and compatibility evidence throu
 | Area | Entry |
 | --- | --- |
 | Human operation | START_HERE.md, TASKER.md, CONTEXT.md |
+| Visible Desktop workflow | Run Transcripts.cmd, START HERE.txt, Input/Collection request.txt, scripts/desktop.py, scripts/experience.py |
 | Commands and state | scripts/tasker.py, scripts/tasker_records.py, scripts/tasker_data.py |
 | Browser capture and checkpoints | scripts/browser_capture.js, scripts/checkpoint.py |
 | Settings and dependencies | _config/settings.json, requirements.txt |

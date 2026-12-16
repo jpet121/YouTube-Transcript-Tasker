@@ -3,6 +3,23 @@
 Use Python 3.10+ and a writable source copy.
 Try `python scripts/demo.py` first; follow [Demo](docs/DEMO.md) to find the fictional output.
 
+## Use Input and Output on Windows
+
+1. Extract the complete source folder and double-click **Run Transcripts.cmd**.
+2. Choose **1** and fill in **Input/Collection request.txt**; save it before returning to the menu.
+3. Choose **2**; review the requested range, then the selected titles and count before caption requests.
+4. Open **Output** for the verified transcript and report files.
+
+Read [the simple instructions](<START HERE.txt>) for range semantics, Live replays and recovery.
+The blank request never silently selects all uploads.
+Use the menu's Resume option for the same interrupted selection.
+Use Recover completed output after interrupted publication or to expose a verified saved delivery.
+Existing Collections copies and edited reading files are preserved.
+Blocked work leaves a visible Needs attention note in Output; use the normal browser fallback when required.
+
+The existing menu and CLI below retain exact URLs, IDs and bounded-range selection.
+Their technical deliveries remain available; the new launcher publishes reading copies through the same verification gates.
+
 ## Set up live collection
 
 | Environment | Setup | Open menu |

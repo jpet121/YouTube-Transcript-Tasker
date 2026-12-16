@@ -6,7 +6,7 @@ import re
 import subprocess
 from tasker_records import safe
 ROOT = Path(__file__).resolve().parents[1]
-RUNTIME = {'runs', 'cache', 'archives', 'data', 'delivery', '.runtime', 'demo-output', 'dist', '.git', '.venv', '__pycache__', 'RELEASE-MANIFEST.json'}
+RUNTIME = {'Output', 'Collections', 'runs', 'cache', 'archives', 'data', 'delivery', '.runtime', 'demo-output', 'dist', '.git', '.venv', '__pycache__', 'RELEASE-MANIFEST.json'}
 PATTERNS = [('absolute Windows home path', re.compile('(?i)[a-z]:[\\\\/]Users[\\\\/][^\\\\/\\s]+')), ('absolute Unix home path', re.compile('/(?:home|Users)/[^/\\s]+')), ('GitHub credential', re.compile('gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{30,}')), ('API key shape', re.compile('\\bsk-(?:proj-)?[A-Za-z0-9_-]{24,}')), ('private key', re.compile('-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----'))]
 
 def runtime_output(parts):
@@ -16,11 +16,13 @@ def private_component(parts):
     return any((part == '__pycache__' or part.startswith('.env') for part in parts))
 
 def private_path(name):
+    if name in {'Output/README.txt', 'Input/Collection request.txt'}:
+        return False
     path = PurePosixPath(name)
     parts = path.parts
     if not parts:
         return True
-    return parts[0] in RUNTIME or name == 'DECISIONS.md' or private_component(parts) or runtime_output(parts) or name.endswith(('.pyc', '.tmp', '.lock', '.zip', '.pdf', '.log')) or path.match('DBG-*.json')
+    return parts[0].casefold() in {'input', 'output', 'collections'} or parts[0] in RUNTIME or name == 'DECISIONS.md' or private_component(parts) or runtime_output(parts) or name.endswith(('.pyc', '.tmp', '.lock', '.zip', '.pdf', '.log')) or path.match('DBG-*.json')
 
 def public_path(root, name):
     rel = PurePosixPath(name)
@@ -52,7 +54,14 @@ def content_findings(path, name):
         content = path.read_text(encoding='utf-8-sig')
     except UnicodeError:
         return [{'path': name, 'reason': 'unreviewed binary file'}]
-    return [{'path': name, 'reason': label} for label, pattern in PATTERNS if pattern.search(content)]
+    findings = [{'path': name, 'reason': label} for label, pattern in PATTERNS if pattern.search(content)]
+    if name == 'Input/Collection request.txt':
+        for line in content.splitlines():
+            key, separator, value = line.partition('=')
+            if separator and key.strip().casefold() in {'channel url', 'last video title'} and value.strip():
+                findings.append({'path': name, 'reason': 'filled personal collection request; ship a blank template'})
+                break
+    return findings
 
 def index_findings(root, names):
     if not (root / '.git').exists():

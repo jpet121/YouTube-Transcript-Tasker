@@ -11,6 +11,8 @@
 8. Inspect verification and delivery before reporting completion.
 
 ## Route
+- Use Run Transcripts.cmd or scripts/desktop.py for the visible Input/Output workflow; read START HERE.txt.
+- Use scripts/experience.py publish --run-id ID --output-folder Output to publish an already verified collection without recollecting captions.
 - Open START_HERE.md for the human guide; use CONTEXT.md for task routing.
 - Use docs/BROWSER-FALLBACK.md when direct captions fail or the user chooses browser collection.
 - Check docs/TOOLS.md for environment requirements and local-skill discovery.
