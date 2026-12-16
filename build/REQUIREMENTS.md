@@ -12,6 +12,7 @@
 | R8 | Offer a useful offline first result without an account | Synthetic demo |
 | R9 | Ship no private runtime data or personal history | Allowlist, scanner, ZIP inventory and review |
 | R10 | Document limits, data locations, recovery and actual evidence | Human guides, current verification, and disclosed limits |
+| R11 | Provide a visible launcher, editable Input request and verified Output reading copies without replacing existing results | Desktop process, publication, recovery and privacy fixtures |
 
 Add complexity only when a stated requirement needs it. The current output is a
 folder-based tool, not a web app. Keep commands and artifact checks usable without an LLM.

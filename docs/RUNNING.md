@@ -1,5 +1,10 @@
 # Run collections
 
+For the visible Input/Output workflow, double-click Run Transcripts.cmd on Windows or run `python scripts/desktop.py`.
+Read START HERE.txt for the editable request, scope preview and completed reading folders.
+Use `python scripts/experience.py publish --run-id ID --output-folder Output` to expose a verified saved delivery without recollecting captions.
+The existing commands below retain exact-video, bounded-range and other advanced selection controls.
+
 Open Run Tasker.cmd on Windows or Run Tasker.sh on Debian/XFCE.
 Read DEBIAN.md for first-use setup.
 For agent operation, request an initial read of the absolute TASKER.md path.

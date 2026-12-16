@@ -19,6 +19,8 @@ Treat DOM fixtures as isolated JavaScript checks rather than real-browser eviden
 ## Inspect contracts
 
 Check named IDs/URLs, ordered membership, ranges, Shorts exclusions, and malformed input refusal.
+Exercise the visible launcher, flat and hidden layouts, Input validation, Output recovery and edited-copy preservation.
+Verify that filled Input requests and runtime reading files cannot enter the public package.
 Check selection review before captions, original wording, edited labels, partial diagnostics, and verified delivery.
 Exercise receipt tampering, interrupted cleanup, shared caches, archives, and unplanned-file conflicts.
 Verify public allowlists, secret sentinels, ZIP inventories, checksums, and refusal to overwrite existing destinations.

@@ -7,6 +7,8 @@ private checkpoints, credentials, screenshots or attached papers.
 ## During normal use
 
 Your working data stays in the local folders listed in [Architecture](../CONTEXT.md).
+Input/Collection request.txt is editable local input; source packages require its channel and title to remain blank.
+Output/ and legacy Collections/ contain private reading copies; only Output/README.txt belongs in the public source allowlist.
 It can include full captions, channel and video URLs, decisions, edits and history.
 If the folder is inside a sync service, that service can copy these files elsewhere.
 

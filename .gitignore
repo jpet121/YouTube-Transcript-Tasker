@@ -1,4 +1,9 @@
 # Private working data: never stage these directories.
+/Output/*
+!/Output/README.txt
+/Collections/
+/Input/*
+!/Input/Collection request.txt
 /.runtime/
 /runs/
 /cache/
