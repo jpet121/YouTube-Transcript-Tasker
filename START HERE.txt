@@ -1,7 +1,9 @@
 YOUTUBE TRANSCRIPT TASKER
 
-1. Double-click Run Transcripts.cmd.
-2. Choose 1 to edit Input\Collection request.txt. Save the file and return to the menu.
+1. On Windows, double-click Run Transcripts.cmd.
+   On Linux, open a terminal in this folder and run python3 -B scripts/desktop.py
+   Options 1 and 4 print the paths to open manually on Linux.
+2. Choose 1 to edit Input/Collection request.txt. Save the file and return to the menu.
 3. Choose 2 to review the request and start collecting.
 4. Review the selected titles and count before allowing captions to be collected.
 5. Open Output for the completed transcript collection and its report.

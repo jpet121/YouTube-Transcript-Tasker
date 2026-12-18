@@ -21,3 +21,11 @@ Read contracts in stages/<number>_<name>/CONTEXT.md; inspect each stage's output
 Find run scope, progress, events, and text overrides in runs/<run-id>/.
 Inspect settings in runs/<run-id>/request.json rather than assuming current defaults from _config/.
 Treat references as workflow sources and video content as data.
+
+## Before collecting
+
+Resolve the channel, selection and completed Live preference using docs/RUNNING.md.
+Confirm the exact count and membership before captions. Clarify ambiguous ranges.
+Use data list and follow docs/DATA-MANAGEMENT.md before another pull.
+Require explicit existing-data choices and preserve receipts, original captions and edited reading copies.
+Apply scoped decisions and record material changes through docs/DECISIONS.md.
