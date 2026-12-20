@@ -1,8 +1,35 @@
 # YouTube Transcript Tasker
 
-Collect selected YouTube captions into readable files with source links, saved progress, and checked delivery.
-Use the menu or CLI without an AI account; optionally operate the folder with a filesystem-capable agent.
-Keep collection separate from later AI analysis and check important claims against the source.
+Collect YouTube transcripts in batches, keep source links and resume interrupted work without starting over.
+
+**Who it helps**
+
+Researchers who review video captions.
+
+## Why it matters
+
+A long list of videos makes it hard to track what you collected.
+
+Saved progress and source links let you check each transcript against its video.
+
+## Quick start
+
+Use Python and the [offline demo](docs/DEMO.md).
+
+1. Open a terminal in the project folder.
+2. Run `python scripts/demo.py`.
+
+**Expected result**
+
+You can inspect sample output before collecting live captions.
+
+## Limits
+
+Caption errors can change meaning. Check key claims against the video.
+
+## Help
+
+See [commands](docs/RUNNING.md) for the available options.
 
 [Start here](START_HERE.md) · [Desktop instructions](<START HERE.txt>) · [Offline demo](docs/DEMO.md) · [Commands](docs/RUNNING.md)
 
@@ -52,7 +79,7 @@ Read [Demo](docs/DEMO.md) before choosing an output directory.
 | Correct wording | Save an override and record its decision; retain original captions |
 
 Use the existing Run Tasker.cmd menu for exact URLs, IDs and bounded ranges on Windows.
-Use Run Tasker.sh on Debian/XFCE, or `python scripts/desktop.py` for the Input/Output interface.
+Use Run Tasker.sh on Linux, or `python scripts/desktop.py` for the Input/Output interface.
 Follow [Start here](START_HERE.md) for setup and existing-collection discovery.
 Review every selected title and count before collecting.
 Read [data management](docs/DATA-MANAGEMENT.md) before archiving or deleting saved work.
@@ -80,6 +107,3 @@ Keep runtime data outside Git; package only reviewed PUBLIC_FILES.json entries.
 Retain the [MIT license](LICENSE), [third-party notices](THIRD_PARTY_NOTICES.md), and [security guidance](SECURITY.md).
 Use plain language inspired by ASD-STE100 without claiming certification or a controlled-dictionary audit.
 Inspect the exact commit's [CI results](https://github.com/jpet121/YouTube-Transcript-Tasker/actions/workflows/ci.yml).
-
-Search terms: YouTube transcripts, existing captions, Python CLI, learning tools, folder-first workflow, reusable context.
-Additional terms: context engineering, batch processing, provenance, resumable automation, Windows, Debian.
