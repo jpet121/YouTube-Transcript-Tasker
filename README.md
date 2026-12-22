@@ -29,9 +29,7 @@ Caption errors can change meaning. Check key claims against the video.
 
 ## Help
 
-See [commands](docs/RUNNING.md) for the available options.
-
-[Start here](START_HERE.md) · [Desktop instructions](<START HERE.txt>) · [Offline demo](docs/DEMO.md) · [Commands](docs/RUNNING.md)
+[Start here](START_HERE.md) · [Desktop instructions](<START HERE.txt>) · [Commands](docs/RUNNING.md)
 
 ## Use the visible Desktop launcher
 
