@@ -96,12 +96,8 @@ Retrieve existing captions rather than transcribing audio or downloading media.
 Expect missing captions or request restrictions; follow [recovery](docs/TROUBLESHOOTING.md) and [browser fallback](docs/BROWSER-FALLBACK.md).
 Keep incomplete work visible; inspect verification before reporting completion.
 Check important quotes against videos because caption checks cannot establish spoken-word completeness.
-Read [privacy](docs/PRIVACY.md), [known limits](KNOWN_LIMITS.md), and [verification](docs/VERIFICATION.md) before broader claims.
+Read the [privacy guidance](docs/PRIVACY.md) and [known limits](KNOWN_LIMITS.md).
 
-## Maintain or share
-
-Follow [maintenance](docs/MAINTENANCE.md), [contributing](CONTRIBUTING.md), and [release preparation](docs/RELEASING.md).
-Keep runtime data outside Git; package only reviewed PUBLIC_FILES.json entries.
 Retain the [MIT license](LICENSE), [third-party notices](THIRD_PARTY_NOTICES.md), and [security guidance](SECURITY.md).
 Use plain language inspired by ASD-STE100 without claiming certification or a controlled-dictionary audit.
 Inspect the exact commit's [CI results](https://github.com/jpet121/YouTube-Transcript-Tasker/actions/workflows/ci.yml).
