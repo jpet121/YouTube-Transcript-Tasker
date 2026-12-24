@@ -1,6 +1,6 @@
 # Sources and third-party components
 
-Project code is offered under [MIT](LICENSE). Installed dependencies keep their own
+Project code is offered under [MIT](../LICENSE). Installed dependencies keep their own
 licenses. Dependency distributions are not bundled in this source release.
 
 | Component or source | Use |

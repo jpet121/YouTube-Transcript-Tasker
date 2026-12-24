@@ -1,6 +1,6 @@
 # Get help
 
-Read [Troubleshooting](docs/TROUBLESHOOTING.md) first. It covers missing libraries,
+Read [Troubleshooting](../.tasker/docs/TROUBLESHOOTING.md) first. It covers missing libraries,
 scope errors, limited caption access, changed files, locks and cleanup recovery.
 
 For a bug, open a repository issue with the operating system, Python version,

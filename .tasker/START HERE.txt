@@ -1,7 +1,7 @@
 YOUTUBE TRANSCRIPT TASKER
 
 1. On Windows, double-click Run Transcripts.cmd.
-   On Linux, open a terminal in this folder and run python3 -B scripts/desktop.py
+   On Linux, open a terminal in the extracted folder and run python3 -B .tasker/scripts/desktop.py
    Options 1 and 4 print the paths to open manually on Linux.
 2. Choose 1 to edit Input/Collection request.txt. Save the file and return to the menu.
 3. Choose 2 to review the request and start collecting.
@@ -30,5 +30,5 @@ The standalone launcher cannot operate YouTube's browser transcript panel by its
 Videos without accessible captions remain incomplete; no transcript is invented.
 
 Python 3.10+ is required. The launcher offers local dependency setup if libraries are missing.
-Keep the complete source folder. The program also supports existing Desktop copies with hidden .tasker support.
+Keep the hidden .tasker folder with the launcher, Input and Output.
 No API key or paid transcription service is required.

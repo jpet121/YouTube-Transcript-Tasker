@@ -1,7 +1,7 @@
 # Prepare a source release
 
 Work from a clean checkout rather than a used collection workspace.
-Review PUBLIC_FILES.json as the authoritative public-source allowlist.
+Review scripts/PUBLIC_FILES.json as the authoritative public-source allowlist.
 
 1. Run the commands in [Verification](VERIFICATION.md).
 2. Run `python scripts/check_public.py --strict-tree`.

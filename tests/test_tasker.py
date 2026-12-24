@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from resource_fixtures import ContendedReplace, ScriptedCaptions, windows_read_lock
 
-FACTORY = Path(__file__).resolve().parents[1]
+FACTORY = Path(__file__).resolve().parents[1] / '.tasker'
 spec = importlib.util.spec_from_file_location('tasker', FACTORY / 'scripts' / 'tasker.py')
 tasker = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tasker)

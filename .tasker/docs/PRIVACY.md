@@ -19,7 +19,7 @@ AI operator, that client's data handling also applies; this project cannot contr
 
 ## Before sharing
 
-The release packager uses `PUBLIC_FILES.json`. It copies only those reviewed files.
+The release packager uses `scripts/PUBLIC_FILES.json`. It copies only those reviewed files.
 It refuses known runtime locations, links that escape the source tree, and common
 secret patterns. It never copies a working folder wholesale. The check is a guard,
 not proof that arbitrary future text contains no sensitive information.

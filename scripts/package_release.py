@@ -64,7 +64,8 @@ def build_release(root=ROOT, output=None):
     checked = scan(root, strict_tree=True)
     if not checked['ok']:
         raise ValueError('Public-source check failed: ' + json.dumps(checked['findings']))
-    version = (root / 'VERSION').read_text(encoding='utf-8').strip()
+    engine = root / '.tasker' if (root / '.tasker').is_dir() else root
+    version = (engine / 'VERSION').read_text(encoding='utf-8').strip()
     if not re.fullmatch('\\d+\\.\\d+\\.\\d+', version):
         raise ValueError('VERSION must be a numeric semantic version')
     output = Path(output).resolve() if output else root / 'dist'

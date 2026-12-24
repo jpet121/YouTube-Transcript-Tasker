@@ -33,3 +33,25 @@ DBG-*.json
 /.idea/
 .DS_Store
 Thumbs.db
+
+# Private engine files
+/.tasker/Output/*
+/.tasker/Collections/
+/.tasker/Input/*
+/.tasker/.runtime/
+/.tasker/runs/
+/.tasker/cache/
+/.tasker/archives/
+/.tasker/data/
+/.tasker/delivery/
+/.tasker/stages/*/output/
+/.tasker/build/checkpoints/
+/.tasker/build/validation/
+/.tasker/demo-output/
+/.tasker/dist/
+/.tasker/RELEASE-MANIFEST.json
+/.tasker/.pull-data.lock
+/.tasker/DECISIONS.md
+/.tasker/.venv/
+/.tasker/.vscode/
+/.tasker/.idea/

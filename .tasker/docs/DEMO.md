@@ -1,7 +1,11 @@
 # Try the fictional demo
 
 Use Python 3.10+ without accounts, third-party packages, or internet access.
-Run the isolated first-use example:
+From the extracted folder, open a terminal and run the following commands.
+
+```sh
+cd .tasker
+```
 
 ```sh
 python scripts/demo.py

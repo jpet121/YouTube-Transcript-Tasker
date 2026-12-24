@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1] / '.tasker'
 SHELL = os.environ.get('TASKER_TEST_SHELL') or ('C:/Program Files/Git/bin/bash.exe' if os.name == 'nt' else shutil.which('sh'))
 
 

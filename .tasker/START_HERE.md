@@ -1,5 +1,7 @@
 # Start here
 
+Run the commands in this guide from the `.tasker` folder. The Windows launcher, Input and Output are one level above it.
+
 Use Python 3.10+ and a writable source copy.
 Try `python scripts/demo.py` first; follow [Demo](docs/DEMO.md) to find the fictional output.
 

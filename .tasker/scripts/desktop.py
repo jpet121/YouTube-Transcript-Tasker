@@ -77,9 +77,10 @@ def attention(message, run_id):
     output.mkdir(exist_ok=True)
     name = 'Needs attention - ' + datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S') + '-' + uuid4().hex[:6] + '.txt'
     path = safe(FRONT, 'Output/' + name)
-    prompt = ('Read TASKER.md in the YouTube Transcript Tasker folder. Resume run ' + run_id +
+    support = '.tasker/' if ENGINE.name == '.tasker' else ''
+    prompt = (f'Read {support}TASKER.md in the YouTube Transcript Tasker folder. Resume run ' + run_id +
               ' using the normal YouTube transcript panel if needed. Verify and publish to Output.') if run_id else (
-              'Read START HERE.txt and correct Input/Collection request.txt before starting again.')
+              f'Read {support}START HERE.txt and correct Input/Collection request.txt before starting again.')
     with path.open('x', encoding='utf-8') as stream:
         stream.write('COLLECTION NEEDS ATTENTION\n\n' + str(message) + '\n\n' +
                      ('Run: ' + run_id + '\n\n' if run_id else '') +

@@ -4,6 +4,8 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".tasker/scripts"))
 from tasker_records import safe
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = {'Output', 'Collections', 'runs', 'cache', 'archives', 'data', 'delivery', '.runtime', 'demo-output', 'dist', '.git', '.venv', '__pycache__', 'RELEASE-MANIFEST.json'}
@@ -16,6 +18,8 @@ def private_component(parts):
     return any((part == '__pycache__' or part.startswith('.env') for part in parts))
 
 def private_path(name):
+    if name.startswith(".tasker/"):
+        return private_path(name[8:])
     if name in {'Output/README.txt', 'Input/Collection request.txt'}:
         return False
     path = PurePosixPath(name)
@@ -31,9 +35,10 @@ def public_path(root, name):
     return safe(root, name)
 
 def public_files(root):
-    data = json.loads((Path(root) / 'PUBLIC_FILES.json').read_text(encoding='utf-8'))
+    manifest = 'scripts/PUBLIC_FILES.json' if (Path(root) / '.tasker').is_dir() else 'PUBLIC_FILES.json'
+    data = json.loads((Path(root) / manifest).read_text(encoding='utf-8'))
     names = data['files']
-    if not isinstance(names, list) or len(names) != len(set(names)) or 'PUBLIC_FILES.json' not in names:
+    if not isinstance(names, list) or len(names) != len(set(names)) or manifest not in names:
         raise ValueError('Public allowlist must contain unique paths and itself')
     for name in names:
         public_path(root, name)

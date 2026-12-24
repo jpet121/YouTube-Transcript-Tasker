@@ -1,5 +1,7 @@
 # Run collections
 
+Run the commands in this guide from the `.tasker` folder. The Windows launcher, Input and Output are one level above it.
+
 For the visible Input/Output workflow, double-click Run Transcripts.cmd on Windows or run `python scripts/desktop.py`.
 Read START HERE.txt for the editable request, scope preview and completed reading folders.
 Use `python scripts/experience.py publish --run-id ID --output-folder Output` to expose a verified saved delivery without recollecting captions.

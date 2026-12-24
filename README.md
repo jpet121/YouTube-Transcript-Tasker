@@ -1,86 +1,25 @@
 # YouTube Transcript Tasker
 
-Collect YouTube transcripts in batches, keep source links and resume interrupted work without starting over.
+Save a channel’s captions in one searchable text file. Each transcript includes its video link, and a CSV report shows which videos you collected.
 
-**Who it helps**
+**[Download Tasker for Windows or Linux](https://github.com/jpet121/YouTube-Transcript-Tasker/archive/refs/heads/main.zip)** · [Offline demo](.tasker/docs/DEMO.md) · [Troubleshooting](.tasker/docs/TROUBLESHOOTING.md)
 
-Researchers who review video captions.
+## Start a collection
 
-## Why it matters
+Install [Python 3.10 or newer](https://www.python.org/downloads/) and extract the entire ZIP. Keep the hidden `.tasker` folder in place.
 
-A long list of videos makes it hard to track what you collected.
-
-Saved progress and source links let you check each transcript against its video.
-
-## Quick start
-
-Install Python 3.10+ and open a terminal in the extracted project folder.
-Run `python scripts/demo.py` to verify two fictional transcripts offline.
-Look for `PASS: 2 of 2 fictional transcripts verified.` and open the combined file at the printed path.
-The [offline demo](docs/DEMO.md) needs no account or extra packages.
-
-## Limits
-
-Caption errors can change meaning. Check key claims against the video.
-
-## Help
-
-[Start here](START_HERE.md) · [Desktop instructions](<START HERE.txt>) · [Commands](docs/RUNNING.md)
-
-## Use the visible Desktop launcher
-
-[Download the latest source ZIP](https://github.com/jpet121/YouTube-Transcript-Tasker/archive/refs/heads/main.zip), extract the complete folder, and install Python 3.10+.
-
-1. On Windows, double-click **Run Transcripts.cmd**. On Linux, run `python3 -B scripts/desktop.py`.
-2. Choose **1** to edit **Input/Collection request.txt**, then save it.
-3. Choose **2** to start. Review the channel, selected titles and count before collecting.
-4. Find verified **Transcripts.txt** and **Collection report.csv** inside **Output**.
-
-The Input request supports newest-through-title ranges or an explicit all-videos selection, with optional completed Live replays.
-The launcher also resumes interrupted collections and recovers completed reading copies.
-It offers local dependency setup when needed; no AI account or API key is required.
-Missing or blocked captions leave a visible next-step note in Output.
-The browser fallback still requires a browser-capable operator.
-
-The download contains a blank request and an Output placeholder, with no personal transcripts or run history.
-Existing Collections reading files stay intact; publication refuses edited or unrecognized destinations.
-Keep the complete extracted folder together.
-
-## Choose your scope
-
-| Task | Control |
+| Windows | Linux |
 | --- | --- |
-| Select a named list | Repeat exact --video-url URLs or --video-id IDs, preserving order |
-| Select newest through a title | Supply --through-title |
-| Select a bounded range | Supply --from-title and --through-title |
-| Collect all Videos | Choose --all explicitly |
-| Include completed Live replays | Add --include-live |
-| Preview before captions | Use --until select or --review-selection |
-| Start another pull | Choose archive, delete, keep, or cancel |
-| Correct wording | Save an override and record its decision; retain original captions |
+| Double-click **Run Transcripts.cmd** | In the extracted folder, run `python3 -B .tasker/scripts/desktop.py` |
 
-Use the existing Run Tasker.cmd menu for exact URLs, IDs and bounded ranges on Windows.
-Use Run Tasker.sh on Linux, or `python scripts/desktop.py` for the Input/Output interface.
-Follow [Start here](START_HERE.md) for setup and existing-collection discovery.
-Review every selected title and count before collecting.
-Read [data management](docs/DATA-MANAGEMENT.md) before archiving or deleting saved work.
+1. Choose **1** to edit `Input/Collection request.txt`. Paste the channel URL and save your selection.
+2. Choose **2** to review the video titles and count. Confirm when the list looks right.
+3. Open **Output** to find `Transcripts.txt` and `Collection report.csv`.
 
-## Continue and learn
+**Through title** includes every upload from the newest through the title you enter. For **all videos**, leave the last title blank. To collect only specific links, use the [video selection guide](.tasker/docs/RUNNING.md).
 
-Follow [the learning workflow](docs/LEARNING-WORKFLOW.md) to compare ideas across collected material.
-Read TASKER.md, applicable decisions, and saved state when switching chats or agents.
-Use [CONTEXT.md](CONTEXT.md) for file routing and [the ICM reference](references/ICM-ADAPTATION.md) for architecture.
-Load only relevant stage inputs; treat token savings as conditional rather than measured or guaranteed.
-Provide each agent's own filesystem, Python, and browser capabilities where required.
+## If a collection stops
 
-## Check boundaries
+Choose **Resume incomplete collection** to continue the saved selection. If YouTube blocks captions, open the **Needs attention** note in **Output**. Tasker uses existing captions and cannot transcribe missing audio.
 
-Retrieve existing captions rather than transcribing audio or downloading media.
-Expect missing captions or request restrictions; follow [recovery](docs/TROUBLESHOOTING.md) and [browser fallback](docs/BROWSER-FALLBACK.md).
-Keep incomplete work visible; inspect verification before reporting completion.
-Check important quotes against videos because caption checks cannot establish spoken-word completeness.
-Read the [privacy guidance](docs/PRIVACY.md) and [known limits](KNOWN_LIMITS.md).
-
-Retain the [MIT license](LICENSE), [third-party notices](THIRD_PARTY_NOTICES.md), and [security guidance](SECURITY.md).
-Use plain language inspired by ASD-STE100 without claiming certification or a controlled-dictionary audit.
-Inspect the exact commit's [CI results](https://github.com/jpet121/YouTube-Transcript-Tasker/actions/workflows/ci.yml).
+[Setup and recovery](.tasker/START_HERE.md) · [Privacy](.tasker/docs/PRIVACY.md) · [Third-party notices](.tasker/THIRD_PARTY_NOTICES.md) · [MIT license](LICENSE)

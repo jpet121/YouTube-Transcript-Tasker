@@ -1,6 +1,6 @@
 # Security and sensitive reports
 
-Use [Privacy](docs/PRIVACY.md) for storage locations and public-package boundaries.
+Use [Privacy](../.tasker/docs/PRIVACY.md) for storage locations and public-package boundaries.
 The source scanner is a guard against common mistakes, not a guarantee about new data.
 
 Report suspected access-control bypasses, unsafe paths, or credential leaks without exposing private content.

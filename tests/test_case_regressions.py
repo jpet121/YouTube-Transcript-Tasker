@@ -15,7 +15,7 @@ import sys
 import tempfile
 import unittest
 
-PRODUCT = Path(__file__).resolve().parents[1]
+PRODUCT = Path(__file__).resolve().parents[1] / '.tasker'
 spec = importlib.util.spec_from_file_location('case_tasker', PRODUCT / 'scripts/tasker.py')
 tasker = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tasker)

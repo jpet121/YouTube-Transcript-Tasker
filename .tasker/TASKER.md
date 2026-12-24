@@ -1,5 +1,7 @@
 # YouTube Transcript Tasker
 
+Run the commands in this guide from the `.tasker` folder. The Windows launcher, Input and Output are one level above it.
+
 Run `python -B scripts/brief.py` first and after handoff. Add `--run-id ID` for existing work.
 Use settled choices and supersessions only. If the brief fails or a decision needs
 clarification, inspect the full applicable logs and resolve discrepancies before changes.

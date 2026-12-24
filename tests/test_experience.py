@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 
-TEMPLATE = Path(os.environ.get('TASKER_EXPERIENCE_TEMPLATE', Path(__file__).resolve().parents[1]))
+TEMPLATE = Path(os.environ.get('TASKER_EXPERIENCE_TEMPLATE', Path(__file__).resolve().parents[1] / '.tasker'))
 PRESENTER = Path(os.environ.get('TASKER_EXPERIENCE_SOURCE', TEMPLATE / 'scripts/experience.py'))
 NETWORK_GUARD = '''import sys
 from pathlib import Path

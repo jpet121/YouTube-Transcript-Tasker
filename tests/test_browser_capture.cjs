@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const source = fs.readFileSync(path.join(__dirname, '../scripts/browser_capture.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../.tasker/scripts/browser_capture.js'), 'utf8');
 
 function fixture({last = '1:59', multipleLanguages = false, loaded = true} = {}) {
   const nodes = ['0:00', last].map((stamp, index) => ({

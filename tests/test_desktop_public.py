@@ -23,7 +23,7 @@ class PublicDesktopTests(unittest.TestCase):
         shutil.copytree(self.case.engine,flat)
         shutil.copytree(self.case.front/'Input',flat/'Input')
         (flat/'PUBLIC_FILES.json').write_text('{"files":[]}',encoding='utf-8')
-        shutil.copyfile(desktop_tests.TEMPLATE/'Run Transcripts.cmd',flat/'Run Transcripts.cmd')
+        shutil.copyfile(desktop_tests.TEMPLATE.parent/'Run Transcripts.cmd',flat/'Run Transcripts.cmd')
         return flat
 
     def test_flat_source_collection_and_verified_output(self):
