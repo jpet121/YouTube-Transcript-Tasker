@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Limit request reads to 32 KiB plus one byte to detect oversized files.
+- Clarify when to leave the last title blank and simplify the offline demo instructions.
+
 ## 1.2.0 — visible Desktop workflow
 
 - Add Run Transcripts.cmd, simple instructions, a blank Input request and a visible Output folder.

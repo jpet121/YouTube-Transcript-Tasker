@@ -14,14 +14,10 @@ Saved progress and source links let you check each transcript against its video.
 
 ## Quick start
 
-Use Python and the [offline demo](docs/DEMO.md).
-
-1. Open a terminal in the project folder.
-2. Run `python scripts/demo.py`.
-
-**Expected result**
-
-You can inspect sample output before collecting live captions.
+Install Python 3.10+ and open a terminal in the extracted project folder.
+Run `python scripts/demo.py` to verify two fictional transcripts offline.
+Look for `PASS: 2 of 2 fictional transcripts verified.` and open the combined file at the printed path.
+The [offline demo](docs/DEMO.md) needs no account or extra packages.
 
 ## Limits
 
@@ -35,9 +31,9 @@ Caption errors can change meaning. Check key claims against the video.
 
 [Download the latest source ZIP](https://github.com/jpet121/YouTube-Transcript-Tasker/archive/refs/heads/main.zip), extract the complete folder, and install Python 3.10+.
 
-1. Double-click **Run Transcripts.cmd** on Windows.
+1. On Windows, double-click **Run Transcripts.cmd**. On Linux, run `python3 -B scripts/desktop.py`.
 2. Choose **1** to edit **Input/Collection request.txt**, then save it.
-3. Choose **2** to start; review the channel, selected titles and count before collecting.
+3. Choose **2** to start. Review the channel, selected titles and count before collecting.
 4. Find verified **Transcripts.txt** and **Collection report.csv** inside **Output**.
 
 The Input request supports newest-through-title ranges or an explicit all-videos selection, with optional completed Live replays.
@@ -49,19 +45,6 @@ The browser fallback still requires a browser-capable operator.
 The download contains a blank request and an Output placeholder, with no personal transcripts or run history.
 Existing Collections reading files stay intact; publication refuses edited or unrecognized destinations.
 Keep the complete extracted folder together.
-
-## Try a first result
-
-Install Python 3.10+, clone or download this source tree, and run:
-
-```sh
-python scripts/demo.py
-```
-
-Look for `PASS: 2 of 2 fictional transcripts verified.`
-Open the printed combined-file path.
-Use this invented example without network requests, dependency setup, or private collections.
-Read [Demo](docs/DEMO.md) before choosing an output directory.
 
 ## Choose your scope
 

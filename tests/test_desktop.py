@@ -53,6 +53,32 @@ class DesktopTests(unittest.TestCase):
         self.assertIn('ALL videos',result.stdout)
         self.assertEqual(self.fixture.snapshot(self.front),before)
 
+    def test_request_size_boundary_and_bounded_read(self):
+        data = self.request.read_bytes().ljust(32768)
+        self.request.write_bytes(data)
+        preview = self.cli(user_input='2\nn\n0\n')
+        self.assertIn('ALL videos', preview.stdout)
+        self.request.write_bytes(data + b' ')
+        self.assertIn('too large', self.new().stdout)
+        # Check the read itself, even if a full read would also reject the file.
+        probe = """
+import desktop
+from unittest.mock import patch, mock_open
+reader = mock_open(read_data=b'x' * 32769)
+with patch.object(desktop.Path, 'open', reader):
+    try:
+        desktop.read_request(desktop.FRONT / desktop.REQUEST)
+    except ValueError as error:
+        if 'too large' not in str(error):
+            raise
+    else:
+        raise AssertionError('Oversized request accepted')
+reader().read.assert_called_once_with(32769)
+"""
+        result = subprocess.run([sys.executable, '-B', '-c', probe],
+            cwd=self.engine / 'scripts', env=self.fixture.env, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_blank_title_never_expands_to_all_videos(self):
         self.request.write_text(self.request.read_text().replace('all videos','through title'))
         result=self.new()

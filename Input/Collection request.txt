@@ -1,6 +1,6 @@
 # Edit the values after =, save this file, then choose Start new collection in the launcher.
 # Channel URL example: https://www.youtube.com/@CHANNEL
-# Selection must be "through title" or "all videos". A blank title never selects everything.
+# Selection must be "through title" or "all videos". Leave Last video title blank for "all videos".
 # A range includes EVERY upload from the newest video through the exact last title.
 
 Channel URL =

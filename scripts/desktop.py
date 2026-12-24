@@ -21,7 +21,8 @@ REQUEST = 'Input/Collection request.txt'
 def read_request(path):
     path = path if path.is_absolute() else FRONT / path
     path = safe(FRONT, path.relative_to(FRONT))
-    raw = path.read_bytes()
+    with path.open("rb") as stream:
+        raw = stream.read(32769)
     if len(raw) > 32768:
         raise ValueError('The request file is too large; keep only the four request fields.')
     fields = {}
