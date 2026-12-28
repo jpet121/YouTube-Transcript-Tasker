@@ -48,6 +48,10 @@ if [ "${1:-}" = "-m" ] && [ "${2:-}" = "venv" ]; then
     printf '%s\\n' created >> "$TEST_CREATED"
     exit 0
 fi
+if [ "$1" = "-B" ]; then
+    printf '%s\\n' "$@" > "$TEST_LOG"
+    exit 0
+fi
 exit 98
 ''', encoding='utf-8')
         terminal = self.bin / 'xfce4-terminal'
@@ -92,6 +96,13 @@ exit 98
         result = self.launch('status')
         self.assertEqual(result.returncode, 1)
         self.assertIn('older or could not run', result.stderr)
+        self.assertFalse(self.created.exists())
+
+    def test_setup_routes_to_desktop_dependency_installer(self):
+        (self.root / 'scripts/desktop.py').write_text('# fixture')
+        result = self.launch('setup')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.log.read_text().splitlines(), ['-B', self.folder + '/scripts/desktop.py', 'setup'])
         self.assertFalse(self.created.exists())
 
     def test_missing_venv_support_has_actionable_error(self):

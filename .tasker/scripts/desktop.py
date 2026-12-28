@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import os
+import subprocess
 from pathlib import Path
 import sys
 from uuid import uuid4
@@ -88,6 +89,55 @@ def attention(message, run_id):
     print('Details and next step: ' + str(path))
 
 
+def linux_setup():
+    """Keep pip and all packages inside this installation."""
+    import hashlib
+    import tempfile
+    import urllib.request
+    import venv
+
+    env = ENGINE / '.runtime' / 'debian-venv'
+    python = env / 'bin' / 'python'
+    if env.resolve() != env or (ENGINE / '.runtime' / 'deps-linux').is_symlink():
+        raise ValueError('Use a local runtime directory without redirects.')
+    if not python.is_file():
+        venv.EnvBuilder(with_pip=False).create(env)
+    def run(*args, **options):
+        return subprocess.run([str(python), '-B', *args], **options)
+    run('-I', '-c', 'import sys; sys.exit(sys.prefix == sys.base_prefix)', check=True)
+    if run('-I', '-m', 'pip', '--version', capture_output=True).returncode:
+        if run('-I', '-m', 'ensurepip', capture_output=True).returncode:
+            # Minimal Debian installations can omit both pip and ensurepip.
+            url = ('https://files.pythonhosted.org/packages/81/58/'
+                   '267b69da183283de67d6f1567dca30b7725f556a5a96451a096e426097e4/'
+                   'pip-26.3.1-py3-none-any.whl')
+            with urllib.request.urlopen(url, timeout=30) as response:
+                data = response.read(4000000)
+            if hashlib.sha256(data).hexdigest() != '5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb':
+                raise ValueError('pip download failed verification. Install python3-venv and retry.')
+            with tempfile.TemporaryDirectory() as folder:
+                wheel = Path(folder) / url.rsplit('/', 1)[1]
+                wheel.write_bytes(data)
+                run('-m', 'pip', 'install', '--no-index', '--no-deps', str(wheel),
+                    env=dict(os.environ, PYTHONPATH=str(wheel), PYTHONNOUSERSITE='1'),
+                    cwd=folder, check=True)
+    run(str(ENGINE / 'scripts' / 'tasker.py'), 'setup', check=True)
+    import importlib
+    importlib.invalidate_caches()
+    if any(v != 'available' for v in tasker.doctor(ENGINE)['libraries'].values()):
+        raise ValueError('Setup incomplete. Check the installed libraries with doctor.')
+
+
+def setup_libraries():
+    try:
+        if sys.platform == 'linux':
+            linux_setup()
+        else:
+            tasker.main(['setup'])
+    except (subprocess.CalledProcessError, ImportError) as exc:
+        raise ValueError('Setup failed. Check Python venv support and network access.') from exc
+
+
 def check_libraries():
     missing = [name for name, state in tasker.doctor(ENGINE)['libraries'].items() if state != 'available']
     if not missing:
@@ -95,7 +145,7 @@ def check_libraries():
     print('Missing local libraries: ' + ', '.join(missing))
     if not sys.stdin.isatty() or input('Install them inside this folder now? [y/N]: ').strip().casefold() != 'y':
         raise ValueError('Local libraries are missing. Run the launcher and accept dependency setup when ready.')
-    tasker.main(['setup'])
+    setup_libraries()
     return True
 
 
@@ -171,11 +221,11 @@ def menu(options):
                 print('Completed Live replays: ' + request['include live replays'])
                 if input('Start this collection? [y/N]: ').strip().casefold() == 'y':
                     options.action = 'new'
-                    options.review_selection = True
+                    options.review_selection = hasattr(tasker, 'command_new')
                     collect(options, request)
             elif choice == '3':
                 options.action = 'resume'
-                options.review_selection = True
+                options.review_selection = hasattr(tasker, 'command_new')
                 collect(options)
             elif choice == '4':
                 open_local('Output')
@@ -192,7 +242,7 @@ def menu(options):
 def main(arguments=None):
     experience.locations()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', nargs='?', choices=('menu', 'new', 'resume', 'status', 'publish', 'doctor'), default='menu')
+    parser.add_argument('action', nargs='?', choices=('menu', 'new', 'resume', 'status', 'publish', 'doctor', 'setup'), default='menu')
     parser.add_argument('--request', type=Path, default=FRONT / REQUEST)
     parser.add_argument('--catalog', type=Path)
     parser.add_argument('--offline', action='store_true')
@@ -205,6 +255,9 @@ def main(arguments=None):
         return collect(options)
     if options.action == 'publish':
         return recover_output()
+    if options.action == 'setup':
+        setup_libraries()
+        return 0
     if options.action == 'doctor':
         return tasker.main(['doctor'])
     return show_status()

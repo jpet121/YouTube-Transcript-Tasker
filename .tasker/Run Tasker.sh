@@ -32,6 +32,10 @@ if ! "$PYTHON_CMD" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) els
     exit 1
 fi
 
+if [ "${1:-}" = setup ] && [ -f "$TASKER_DIR/scripts/desktop.py" ]; then
+    exec "$PYTHON_CMD" -B "$TASKER_DIR/scripts/desktop.py" setup
+fi
+
 VENV_DIR="$TASKER_DIR/.runtime/debian-venv"
 if [ ! -x "$VENV_DIR/bin/python" ]; then
     printf '%s\n' 'Creating the tasker-local Debian Python environment...'

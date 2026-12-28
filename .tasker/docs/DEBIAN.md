@@ -7,7 +7,7 @@ Install missing Python and virtual-environment support through your normal syste
 sudo apt install python3 python3-venv
 ```
 
-Open a terminal in the copied folder:
+Open a terminal in the hidden `.tasker` folder. Setup can bootstrap pip from a checksum-verified PyPI wheel if ensurepip is missing.
 
 ```sh
 sh "./Run Tasker.sh" setup

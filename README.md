@@ -12,6 +12,8 @@ Install [Python 3.10 or newer](https://www.python.org/downloads/) and extract th
 | --- | --- |
 | Double-click **Run Transcripts.cmd** | In the extracted folder, run `python3 -B .tasker/scripts/desktop.py` |
 
+On Linux, the first collection offers to install the pinned libraries locally. For unattended setup, run `python3 -B .tasker/scripts/desktop.py setup` first. Check both libraries with `python3 -B .tasker/scripts/desktop.py doctor`. Setup uses a private virtual environment. If Python lacks ensurepip, it downloads and verifies a pinned pip wheel from PyPI.
+
 1. Choose **1** to edit `Input/Collection request.txt`. Paste the channel URL and save your selection.
 2. Choose **2** to review the video titles and count. Confirm when the list looks right.
 3. Open **Output** to find `Transcripts.txt` and `Collection report.csv`.
