@@ -1,0 +1,27 @@
+{
+  "name": "YouTube Transcript Tasker",
+  "about": "Save YouTube transcripts from selected videos or a channel in one searchable text file. Review source links and possible caption gaps in a CSV report.",
+  "needs": "Extract the full ZIP, including the hidden .tasker folder. Install Python 3.10 or newer. Choose a channel with public English captions.",
+  "steps": [
+    "Double-click Run Transcripts.cmd on Windows or run `python3 -B .tasker/scripts/desktop.py` on Linux.",
+    "Choose 1 to edit Input/Collection request.txt. Enter the channel URL and select through title. Paste the newest video’s exact title as the last title and save.",
+    "Choose 2 and confirm the request. Check that the preview lists the expected video before collecting."
+  ],
+  "result": "Open Transcripts.txt and Collection report.csv under Output. Check the video link and compare a passage with playback.",
+  "limits": "YouTube can restrict requests. A verified export can still have missing speech. Optional English audio recovery writes a separate file for review.",
+  "help": "See [.tasker/START_HERE.md](.tasker/START_HERE.md) for setup and troubleshooting.",
+  "audience": "For people who search or quote several videos from the same channel.",
+  "problem": "A caption file may skip part of a talk even when the download succeeds.",
+  "value": "Each video keeps its source link. The report flags internal gaps longer than 30 seconds so you can check the recording.",
+  "keyword": "YouTube transcripts",
+  "topics": [
+    "youtube-transcripts",
+    "youtube-captions",
+    "youtube-transcript-api",
+    "caption-extraction",
+    "python",
+    "windows",
+    "linux",
+    "faster-whisper"
+  ]
+}

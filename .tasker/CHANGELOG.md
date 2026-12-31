@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
+
+- Flag internal caption gaps over 30 seconds and offer a separate, labeled audio recovery file.
+- Keep rejected captions out of the cache and record failed collection attempts.
+- Restore missing verified exports while protecting partial copies and edits.
+- Handle option-like titles, discovery interruptions and missing Windows interpreters.
 
 - Limit request reads to 32 KiB plus one byte to detect oversized files.
 - Clarify when to leave the last title blank and simplify the offline demo instructions.

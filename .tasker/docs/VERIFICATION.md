@@ -1,6 +1,6 @@
 # Verify actual behavior
 
-Run from a clean source checkout with installed Python 3.10+ and Node:
+Use Python 3.10+ and Node in a clean source checkout.
 
 ```sh
 python -B -m unittest discover -s tests -v
@@ -10,7 +10,9 @@ python scripts/check_public.py --strict-tree
 python scripts/package_release.py
 ```
 
-Inspect each exit status and actual output; record results against the exact commit.
+## Review the results
+
+Record exit codes and output against the exact commit.
 Inspect [GitHub Actions](https://github.com/jpet121/YouTube-Transcript-Tasker/actions/workflows/ci.yml) for Ubuntu and Windows matrix results.
 Credit platform-specific skips only as skips.
 Use the POSIX shell fixtures separately from native Debian/XFCE interaction.

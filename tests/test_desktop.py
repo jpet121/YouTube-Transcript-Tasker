@@ -35,6 +35,44 @@ class DesktopTests(unittest.TestCase):
     def outputs(self):
         return sorted((self.front/'Output').glob('*/Transcripts.txt'))
 
+    def test_exact_option_title(self):
+        self.fixture.catalog['videos'][0]['title'] = '--all'
+        self.fixture.catalog_path.write_text(json.dumps(self.fixture.catalog))
+        self.fixture.collect(publish=False)
+        self.request.write_text(self.request.read_text().replace('all videos','through title').replace('title =','title = --all'))
+        result = self.cli('--offline','--catalog', self.fixture.catalog_path, '--keep-existing', user_input='2\ny\ny\n0\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        text = self.outputs()[0].read_text(encoding='utf-8')
+        self.assertIn(self.fixture.ids[0], text)
+        self.assertNotIn(self.fixture.ids[1], text)
+
+    def test_restore_absent_but_not_partial_export(self):
+        self.fixture.collect(publish=False)
+        self.assertEqual(self.cli('publish').returncode, 0)
+        folder = self.outputs()[0].parent
+        expected = self.fixture.snapshot(folder)
+        folder.rename(self.fixture.temporary/'kept')
+        for _ in range(2):
+            result = self.cli('publish')
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(expected, self.fixture.snapshot(folder))
+        self.outputs()[0].unlink()
+        self.assertEqual(self.cli('publish').returncode, 2)
+        self.assertFalse(self.outputs())
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows cmd launcher')
+    def test_windows_missing_interpreter(self):
+        launcher = self.front/'Run Transcripts.cmd'
+        shutil.copyfile(TEMPLATE.parent/launcher.name, launcher)
+        env = dict(os.environ, PATH=str(Path(os.environ['SystemRoot'])/'System32'))
+        for args in ('', ' status'):
+            result = subprocess.run('cmd.exe /d /c call "' + str(launcher) + '"' + args,
+                                    env=env, cwd=self.fixture.temporary, input='x\n', text=True,
+                                    capture_output=True, timeout=10)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn('Python 3.10', result.stdout)
+            self.assertEqual('Press any key' in result.stdout, not args, result.stdout)
+
     def test_new_collection_publishes_output_and_preserves_prior_results(self):
         old = self.fixture.collect()
         kept = self.fixture.snapshot(self.front/'Collections')

@@ -1,10 +1,10 @@
-# Build continuation - visible-desktop-launcher
+# Build continuation - release-1-3
 
 Status: complete
 
-Completed: Added the visible Windows launcher, blank Input request, verified Output publisher, documentation and privacy guards. All 122 Python tests, five browser fixtures, the fictional offline demo and public source scan passed locally. Existing engine and test assertions are unchanged.
+Completed: Integrated optional caption gap recovery with exact selection, verified reading exports and public release checks.
 
-Next: Check the exact commit in GitHub CI before merging and publishing the matching source release. Keep personal requests, reading copies and runtime data out of Git.
+Next: Keep original captions and archives intact. Review flagged intervals against playback.
 
 Read REQUIREMENTS.md and TASKER.md before continuing. Inspect saved run state
 and preserve existing pull data unless explicit data-management instructions authorize cleanup.

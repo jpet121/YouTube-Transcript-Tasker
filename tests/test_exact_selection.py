@@ -90,7 +90,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 def extract_info(url,download=False):
-    catalog=json.loads(Path(__file__).with_name('metadata.json').read_text(encoding='utf-8'))
+    catalog=json.loads((Path(__file__).parent.parent/'metadata.json').read_text(encoding='utf-8'))
     if download or url!=catalog['channel']+'/videos':
         raise AssertionError('Fixture supports only flat video metadata without downloads')
     return {'entries':catalog['videos']}
@@ -101,7 +101,10 @@ def YoutubeDL(options):
         raise AssertionError('Fixture requires the production flat-extraction contract')
     yield SimpleNamespace(extract_info=extract_info)
 '''
-        path=folder/'yt_dlp.py'
+        package = folder / 'yt_dlp'
+        package.mkdir(exist_ok=True)
+        (package/'utils.py').write_text('class DownloadError(Exception): pass')
+        path=package/'__init__.py'
         path.write_text(source,encoding='utf-8')
         return path
 

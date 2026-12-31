@@ -1,0 +1,13 @@
+{
+  "description": "Save YouTube transcripts from selected videos or a channel in one searchable text file. Review source links and possible caption gaps in a CSV report.",
+  "topics": [
+    "youtube-transcripts",
+    "youtube-captions",
+    "youtube-transcript-api",
+    "caption-extraction",
+    "python",
+    "windows",
+    "linux",
+    "faster-whisper"
+  ]
+}

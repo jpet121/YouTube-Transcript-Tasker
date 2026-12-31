@@ -149,6 +149,18 @@ def check_libraries():
     return True
 
 
+def new_arguments(options, request):
+    arguments = ['new', '--channel', request['channel url']]
+    arguments += ['--all'] if request['selection'].casefold() == 'all videos' else ['--through-title=' + request['last video title']]
+    if request['include live replays'].casefold() == 'yes':
+        arguments.append('--include-live')
+    if options.catalog:
+        arguments += ['--catalog', str(options.catalog)]
+    if options.keep_existing:
+        arguments += ['--existing-data', 'keep']
+    return arguments
+
+
 def collect(options, request=None):
     run_id = None
     previous = tasker.latest(ENGINE)
@@ -158,14 +170,7 @@ def collect(options, request=None):
                 raise tasker.Blocked('A reading export is pending. Choose Recover completed output first.')
             if options.action == 'new':
                 request = request or read_request(options.request)
-                arguments = ['new', '--channel', request['channel url']]
-                arguments += ['--all'] if request['selection'].casefold() == 'all videos' else ['--through-title', request['last video title']]
-                if request['include live replays'].casefold() == 'yes':
-                    arguments.append('--include-live')
-                if options.catalog:
-                    arguments += ['--catalog', str(options.catalog)]
-                if options.keep_existing:
-                    arguments += ['--existing-data', 'keep']
+                arguments = new_arguments(options, request)
             else:
                 run_id = tasker.latest(ENGINE, incomplete=True)
                 if run_id is None:

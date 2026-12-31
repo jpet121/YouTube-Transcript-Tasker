@@ -25,6 +25,8 @@ For agent operation, request an initial read of the absolute TASKER.md path.
 - Read DATA-MANAGEMENT.md before choosing how to handle existing pulls.
 
 ## Commands
+
+After collection, [review caption gaps](GAP-RECOVERY.md) before quoting a passage.
 Prefix commands with the available Python executable, or pass their arguments to the launcher.
 Use absolute launcher paths when working outside this folder.
 

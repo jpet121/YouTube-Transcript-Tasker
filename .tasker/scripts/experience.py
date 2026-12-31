@@ -192,7 +192,7 @@ def publish(run_id=None, output_folder='Collections'):
         sources, request = verified_sources(root, run_id)
         record = reading_record(sources, request, output_folder)
         previous = ledger['exports'].get(run_id)
-        if previous is not None:
+        if previous is not None and (previous != record or reading_folder(front, previous).exists()):
             assert_reading_files(front, previous)
             if previous == record and ledger.get('pending') is None:
                 return {'run_id': run_id, **record}

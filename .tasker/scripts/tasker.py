@@ -407,20 +407,63 @@ def input_hashes(root, run_id, stage):
     return hashes(root, paths)
 
 
+# Exact source and contract hashes for receipts created before 1.3.
+PUBLIC_ENGINE = {'tasker.py': '5c239ee9bf779250007b5822d2f13f2d992eeb87ba1ea6fce911fc6b9c6188f6',
+ 'tasker_data.py': '14d5f891c2b429b8e1468c0256deaaed911b60ff7fb4ef58c338db254ca8c8cf',
+ 'tasker_records.py': 'f295b7f899231095da4fae6dd45c0bf9846db48f330ecc684e2760a30da71c80'}
+DESKTOP_ENGINE = {'tasker.py': '0887d63eb7d046d30a256bd0331af1fd24b653a88a97bc3737f7769d9b3edab1',
+ 'tasker_data.py': '757426de41924ccd4911c751af496cee013702fbb8e3a7011ba01596cad4d25a',
+ 'tasker_records.py': '2b00db94801845b0db13b0aedeb8ce49c1c56dc2511430691aaa6cb5c5295aa6'}
+DESKTOP_SNAPSHOTS = ('3318c4bc9a7f6ec2d09d53b4c51f25a7be8ee22da851b7d208343f01a1adf823', '6e09fd5a4d96e9d4bd812f1195b3a3b8c0e57367cb856c7b296171fd4e0bef5c')
+CONTRACT_UPDATES = {'references/FORMATS.md': ('e3ecd2154dc0325d967ed8db426673bd72ad975e58022032ce04b876a48ac6c0',
+                           'daa893f71160d380cb39b8cce295f36457160796dc0a18ae9d9ebf8c35f9f734'),
+ 'stages/01_discover/CONTEXT.md': ('a3329791f0c2262b50fe970f7b07d965ceeda3b80f652ac3e68868cbc2b42028',
+                                   'f1cca5cc1fb9bcf311c2fb1f066e7bea246435be84fdd3051c570285d868331d'),
+ 'stages/02_select/CONTEXT.md': ('32188fe9c3f884f07a538d6a3800774766e80746fff136caa09a5dba5714a23e',
+                                 '2d3879f065f3ef277bcecff109568a6d6ad8973de9b83cf171d14a1881e96121'),
+ 'stages/03_collect/CONTEXT.md': ('cee54f64d3b03d2c656ba1fabbe476f5d3a87bd80032bd253391b2da96b20265',
+                                  'a1460f5052b6f21c2e98f43652c9fd8e6cae242acd7504b130a7bc365c0ae79b'),
+ 'stages/04_assemble/CONTEXT.md': ('3d1632151d4019e7293704c8b0f45fd6765e12979ee340ada90a6fe8036bea61',
+                                   '3c2537dbfb025e5a58316c9eb3b10e8cbdf7b84b76873d05d9daf077ec100657'),
+ 'stages/05_verify/CONTEXT.md': ('15d13854472f6aee33bbac365f81e041dea04f827b3be37fabb405404b57984a',
+                                 'b04c77533a6adbf8a3d6beb22e11ae4ec48e3de0a60a03a9ff9c9d126e7aa89a'),
+ 'stages/06_deliver/CONTEXT.md': ('6ffda4f3a885186bfb99a537980b6160f8766a463d7ba11e93dd9c912d1c17a7',
+                                  '488dea45d45731c5f8e0b25c6a5d0ec7e2e7fce4b3217506659ad4d5f9369a5e')}
+
+
+def receipt_inputs(root, run_id, stage, receipt, changed):
+    inputs = input_hashes(root, run_id, stage)
+    files = receipt.get('implementation_files')
+    if files is None or files == implementation_files():
+        return inputs
+    prior = receipt['implementation_sha256']
+    require(files.get('tasker.py') == prior, changed)
+    if files == PUBLIC_ENGINE:
+        return inputs
+    require(files == (DESKTOP_ENGINE | {'tasker.py': prior}), changed)
+    if files != DESKTOP_ENGINE:
+        require(prior in DESKTOP_SNAPSHOTS, changed)
+        snapshot = local(root, 'references', 'implementations', prior + '.py')
+        require(snapshot.is_file() and sha(snapshot) == prior, changed)
+    for path, (original, updated) in CONTRACT_UPDATES.items():
+        if inputs.get(path) == updated and receipt['inputs'].get(path) == original:
+            inputs[path] = original
+    return inputs
+
+
 def check_receipt(root, run_id, stage):
     recorded = state(root, run_id)['stages'][stage].get('receipt_sha256')
     require(recorded == sha(artifact(root, run_id, stage, 'receipt.json')), f'{stage}: stage receipt changed')
     receipt = read(artifact(root, run_id, stage, 'receipt.json'))
     changed = f'{stage}: implementation changed; explicitly rerun affected stages'
-    if 'implementation_files' in receipt:
-        require(receipt['implementation_files'] == implementation_files(), changed)
-    elif receipt['implementation_sha256'] != sha(Path(__file__)):
+    inputs = receipt_inputs(root, run_id, stage, receipt, changed)
+    if 'implementation_files' not in receipt and receipt['implementation_sha256'] != sha(Path(__file__)):
         fingerprint = receipt['implementation_sha256']
         require(fingerprint in COMPATIBLE_PREDECESSORS, changed)
         snapshot = local(root, 'references', 'implementations', fingerprint + '.py')
         require(snapshot.is_file(), changed)
         require(sha(snapshot) == fingerprint, changed)
-    require(receipt['inputs'] == input_hashes(root, run_id, stage),
+    require(receipt['inputs'] == inputs,
             f'{stage}: input changed; inspect it and explicitly rerun this stage')
     require(receipt['outputs'] == output_hashes(root, run_id, stage),
             f'{stage}: output changed; inspect it and explicitly rerun this stage')
@@ -452,11 +495,15 @@ def discover(root, run_id, offline=False):
         if offline:
             raise Blocked('Offline discovery requires --catalog with an explicit snapshot')
         from yt_dlp import YoutubeDL
+        from yt_dlp.utils import DownloadError
         catalog = {'channel': request['channel'], 'captured_utc': now(), 'ordering': 'newest-first', 'streams': []}
         for tab in ('videos', 'streams') if request['include_live'] else ('videos',):
-            with YoutubeDL({'extract_flat': True, 'quiet': True, 'socket_timeout': 30, 'retries': 1,
-                            'extractor_retries': 1}) as ydl:
-                info = ydl.extract_info(f"{request['channel']}/{tab}", download=False)
+            try:
+                with YoutubeDL({'extract_flat': True, 'quiet': True, 'socket_timeout': 30, 'retries': 1,
+                                'extractor_retries': 1}) as ydl:
+                    info = ydl.extract_info(f"{request['channel']}/{tab}", download=False)
+            except DownloadError as exc:
+                raise Blocked(f'Could not list {tab}: {exc}. Check the channel and connection, then resume.') from exc
             require(bool(info), f'Could not enumerate the {tab} tab', Blocked)
             require('entries' in info, f'Could not enumerate the {tab} tab', Blocked)
             catalog[tab] = [dict({k: e.get(k) for k in ('id', 'title', 'duration', 'live_status')},
@@ -522,19 +569,19 @@ def save_caption(root, run_id, entry, raw):
     data = validate_caption(json.loads(raw.decode('utf-8-sig')), entry, request['settings']['languages'])
     fingerprint = hashlib.sha256(raw).hexdigest()
     cache = local(root, 'cache', 'captions', entry['id'], fingerprint + '.json')
-    if cache.exists():
-        require(sha(cache) == fingerprint, 'Existing caption cache is corrupt')
-    else:
-        write_bytes(cache, raw)
+    if cache.exists() and sha(cache) != fingerprint:
+        raise ValueError('Existing caption cache is corrupt')
     destination = artifact(root, run_id, 'collect', 'captions/' + entry['id'] + '.json')
-    if destination.exists():
-        require(sha(destination) == fingerprint, 'Original run caption differs; preserve it and use a text override for corrections')
-    else:
-        write_bytes(destination, raw)
+    if destination.exists() and sha(destination) != fingerprint:
+        raise ValueError('Original run caption differs; preserve it and use a text override for corrections')
     manifest_path = artifact(root, run_id, 'collect', 'caption-manifest.json')
-    manifest = read(manifest_path, {})
-    if entry['id'] in manifest:
-        require(manifest[entry['id']]['sha256'] == fingerprint, 'Caption manifest fingerprint changed')
+    manifest = read(manifest_path) if manifest_path.exists() else {}
+    if entry['id'] in manifest and manifest[entry['id']]['sha256'] != fingerprint:
+        raise ValueError('Caption manifest fingerprint changed')
+    if not cache.exists():
+        write_bytes(cache, raw)
+    if not destination.exists():
+        write_bytes(destination, raw)
     manifest[entry['id']] = {'sha256': fingerprint, 'language': data['language'],
                             'segments': len(data['segments']), 'source': data.get('source', 'YouTube captions')}
     write(manifest_path, manifest)
@@ -567,7 +614,8 @@ def collect(root: Path, run_id: str, offline: bool = False, *,
         try:
             collect_entry(root, run_id, entry, config, row, progress, offline,
                           index, len(entries), caption_fetcher or network_caption)
-        except (ValueError, json.JSONDecodeError):
+        except ValueError as exc:
+            row.update(status='failed', error=str(exc))
             raise
         except Exception as exc:
             record_retrieval_failure(root, config, row, progress, exc)
@@ -643,7 +691,21 @@ def render(entry, data, override, width):
             textwrap.fill(body, width=int(width), break_long_words=False, break_on_hyphens=False) + '\n')
 
 
+def caption_gaps(data):
+    # The panel infers duration from the next timestamp, so compare starts there.
+    panel = data.get('source') == 'YouTube transcript panel'
+    gaps = []
+    covered = 0
+    for index, segment in enumerate(data['segments']):
+        start = segment['start']
+        if index and start - covered > 30:
+            gaps.append([round(covered, 3), round(start, 3)])
+        covered = max(covered, start if panel else start + segment['duration'])
+    return gaps
+
+
 def assembly(root, run_id):
+    gaps = {}
     request = read(run_directory(root, run_id) / 'request.json')
     chosen = selection(root, run_id)
     entries = chosen['entries']
@@ -665,6 +727,9 @@ def assembly(root, run_id):
             fingerprint = sha(caption)
             require(manifest.get(entry['id'], {}).get('sha256') == fingerprint, 'Original caption fingerprint changed: ' + entry['id'])
             data = validate_caption(read(caption), entry, request['settings']['languages'])
+            intervals = caption_gaps(data)
+            if intervals:
+                gaps[entry['id']] = intervals
             documents[entry['id']] = render(entry, data, override, request['settings']['line_width'])
             blocks.append(documents[entry['id']].rstrip())
             row.update(status='ok', language=data['language'], segments=len(data['segments']), caption_sha256=fingerprint,
@@ -676,11 +741,11 @@ def assembly(root, run_id):
         blocks.append('')
     if len(documents) != len(rows):
         blocks.insert(0, 'INCOMPLETE PREVIEW — missing captions; not verified or delivered.\n')
-    return '\n'.join(blocks) + '\n', documents, rows
+    return '\n'.join(blocks) + '\n', documents, rows, gaps
 
 
 def assemble(root: Path, run_id: str, *, preview: bool = False) -> None:
-    combined, documents, rows = assembly(root, run_id)
+    combined, documents, rows, gaps = assembly(root, run_id)
     partial = stage_directory(root, run_id, 'collect') / 'partial'
     if preview:
         version = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S') + '-' + uuid4().hex[:8]
@@ -692,9 +757,18 @@ def assemble(root: Path, run_id: str, *, preview: bool = False) -> None:
         text(out / 'individual' / (video_id + '.txt'), document)
     stream = io.StringIO(newline='')
     fields = ['id', 'kind', 'title', 'url', 'status', 'language', 'segments', 'caption_sha256', 'override_sha256']
+    if gaps:
+        fields.append('review_gaps_seconds')
+        print('Review possible caption gaps in Collection report.csv: ' + ', '.join(gaps), flush=True)
     writer = csv.DictWriter(stream, fieldnames=fields)
     writer.writeheader()
-    writer.writerows(rows)
+    for row in rows:
+        intervals = gaps.get(row['id'])
+        if intervals:
+            warning = ', '.join(f'{start}-{end}' for start, end in intervals)
+            writer.writerow(dict(row, review_gaps_seconds=warning))
+        else:
+            writer.writerow(row)
     text(out / 'Collection report.csv', '\ufeff' + stream.getvalue())
     write(out / 'provenance.json', {'run_id': run_id, 'entries': rows,
                                    'excluded_streams': selection(root, run_id)['excluded_streams']})
@@ -710,7 +784,7 @@ def verification(root, run_id):
     expected_selection = selected(read(artifact(root, run_id, 'discover', 'catalog.json')), request)
     actual_selection = selection(root, run_id)
     require(actual_selection == expected_selection, 'Saved selection differs from the approved channel and boundary')
-    combined, documents, rows = assembly(root, run_id)
+    combined, documents, rows, gaps = assembly(root, run_id)
     if any(r['status'] != 'ok' for r in rows):
         raise Blocked('Some selected captions are missing')
     out = stage_directory(root, run_id, 'assemble')
@@ -726,6 +800,7 @@ def verification(root, run_id):
             'videos': sum(r['kind'] == 'Video' for r in rows), 'live_replays': sum(r['kind'] == 'Live replay' for r in rows),
             'excluded_streams': actual_selection['excluded_streams'], 'missing': [], 'duplicate_ids': 0,
             'combined_sha256': sha(out / 'Combined transcripts.txt'),
+            'caption_gaps': gaps,
             'checks': ['exact scope and order', 'stage input/output hashes', 'unique video IDs',
                        'all selected caption sources', 'timing sanity and obvious truncation',
                        'all rendered words against captions or recorded overrides', 'individual file inventory', 'provenance hashes']}
@@ -1022,10 +1097,10 @@ def menu_scope():
     if mode == '4':
         first = input('Exact first video title: ').strip()
         require(bool(first), 'Cancelled: an exact first title is required', Blocked)
-        arguments.extend(['--from-title', first])
+        arguments.extend(['--from-title=' + first])
     last = input('Exact last video title: ').strip()
     require(bool(last), 'Cancelled: an exact cutoff title is required', Blocked)
-    return arguments + ['--through-title', last]
+    return arguments + ['--through-title=' + last]
 
 
 def menu_video_urls():

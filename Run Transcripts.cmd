@@ -11,6 +11,7 @@ if not errorlevel 1 goto use_py
 where python >nul 2>nul
 if not errorlevel 1 goto use_python
 echo Python 3.10 or newer is required. Install Python, then open this launcher again.
+if "%~1"=="" pause
 exit /b 1
 :use_override
 "%YOUTUBE_TASKER_PYTHON%" "%TASKER_DESKTOP%" %*
@@ -23,6 +24,7 @@ python "%TASKER_DESKTOP%" %*
 goto finished
 :missing_files
 echo Keep this launcher inside the complete YouTube Transcript Tasker folder.
+if "%~1"=="" pause
 exit /b 1
 :finished
 set "TASKER_EXIT=%ERRORLEVEL%"

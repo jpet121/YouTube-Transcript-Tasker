@@ -1,6 +1,6 @@
 # YouTube Transcript Tasker
 
-Save a channel’s captions in one searchable text file. Each transcript includes its video link, and a CSV report shows which videos you collected.
+Save YouTube transcripts from selected videos or a channel in one searchable text file. Review source links and possible caption gaps in a CSV report.
 
 **[Download Tasker for Windows or Linux](https://github.com/jpet121/YouTube-Transcript-Tasker/archive/refs/heads/main.zip)** · [Offline demo](.tasker/docs/DEMO.md) · [Troubleshooting](.tasker/docs/TROUBLESHOOTING.md)
 
@@ -22,6 +22,10 @@ On Linux, the first collection offers to install the pinned libraries locally. F
 
 ## If a collection stops
 
-Choose **Resume incomplete collection** to continue the saved selection. If YouTube blocks captions, open the **Needs attention** note in **Output**. Tasker uses existing captions and cannot transcribe missing audio.
+Choose **Resume incomplete collection** to continue the saved selection. If YouTube blocks captions, open the **Needs attention** note in **Output**.
+
+## Check for missing speech
+
+The CSV flags possible gaps longer than 30 seconds. Listen to the source to check for silence or missing words. [Optional English audio recovery](.tasker/docs/GAP-RECOVERY.md) saves a separate, labeled file. It requires Chrome, additional packages and a local speech model. Check the wording at both ends before quoting.
 
 [Setup and recovery](.tasker/START_HERE.md) · [Privacy](.tasker/docs/PRIVACY.md) · [Third-party notices](.tasker/THIRD_PARTY_NOTICES.md) · [MIT license](LICENSE)
